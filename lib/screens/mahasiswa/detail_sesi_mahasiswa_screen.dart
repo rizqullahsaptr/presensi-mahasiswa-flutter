@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../models/session_model.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/app_tokens.dart';
+import '../../widgets/soft_card.dart';
+import '../../widgets/soft_icon_badge.dart';
 
 /// Detail sesi dari sudut pandang mahasiswa.
 /// Menampilkan info sesi + tombol Presensi Sekarang.
@@ -35,7 +38,15 @@ class DetailSesiMahasiswaScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Card(
+              const Center(
+                child: SoftIconBadge(
+                  icon: Icons.event_available_outlined,
+                  size: 76,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SoftCard(
+                padding: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -49,9 +60,10 @@ class DetailSesiMahasiswaScreen extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.green.shade50,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.green.shade200),
+                              color: AppColors.powderBlue,
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -59,13 +71,15 @@ class DetailSesiMahasiswaScreen extends StatelessWidget {
                                 Icon(
                                   Icons.circle,
                                   size: 10,
-                                  color: Colors.green.shade600,
+                                  color: AppColors.navyAccent,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  'Sesi Aktif',
+                                  session.isAktif
+                                      ? 'Sesi Aktif'
+                                      : 'Sesi Ditutup',
                                   style: TextStyle(
-                                    color: Colors.green.shade700,
+                                    color: AppColors.navyAccent,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -123,7 +137,7 @@ class DetailSesiMahasiswaScreen extends StatelessWidget {
               if (status == PresensiStatus.sudahPresensi)
                 _InfoBanner(
                   icon: Icons.check_circle_outline,
-                  color: Colors.green,
+                  color: AppColors.navyAccent,
                   message: 'Kamu sudah melakukan presensi pada sesi ini.',
                 )
               else if (status == PresensiStatus.koneksiError)
@@ -182,10 +196,9 @@ class _PresensiSuksesScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.check_circle,
-                  size: 80,
-                  color: StatusColors.hadir,
+                const SoftIconBadge(
+                  icon: Icons.check_circle_outline_rounded,
+                  size: 104,
                 ),
                 const SizedBox(height: 20),
                 const Text(

@@ -17,11 +17,17 @@ class LecturerClassListScreen extends StatelessWidget {
     final provider = context.watch<LecturerClassProvider>();
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: 24,
         title: Text(recapOnly ? 'Rekap Kelas' : 'Kelas Saya'),
         actions: recapOnly
             ? null
             : [
                 TextButton.icon(
+                  style: TextButton.styleFrom(
+                    backgroundColor: const Color(0xFFF0F3FA),
+                    shape: const StadiumBorder(),
+                  ),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(

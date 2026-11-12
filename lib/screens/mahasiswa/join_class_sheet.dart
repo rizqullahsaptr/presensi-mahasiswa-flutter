@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/class_provider.dart';
 import '../../theme/app_tokens.dart';
+import '../../widgets/soft_icon_badge.dart';
 
 class JoinClassSheet extends StatefulWidget {
   const JoinClassSheet({super.key});
@@ -77,6 +78,10 @@ class _JoinClassSheetState extends State<JoinClassSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const Center(
+            child: SoftIconBadge(icon: Icons.group_add_outlined, size: 56),
+          ),
+          const SizedBox(height: 20),
           Text(
             'Gabung kelas',
             style: Theme.of(context).textTheme.titleLarge
@@ -93,6 +98,13 @@ class _JoinClassSheetState extends State<JoinClassSheet> {
             autofocus: true,
             maxLength: 6,
             textCapitalization: TextCapitalization.characters,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              letterSpacing: 6,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
+            ),
             decoration: const InputDecoration(
               labelText: 'Kode kelas',
               hintText: 'ABC123',

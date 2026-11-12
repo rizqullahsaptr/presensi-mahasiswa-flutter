@@ -22,6 +22,9 @@ import 'package:presensi_mahasiswa/screens/dosen/create_class_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/lecturer_dashboard_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/dashboard_mahasiswa_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/riwayat_screen.dart';
+import 'package:presensi_mahasiswa/screens/mahasiswa/join_class_sheet.dart';
+import 'package:presensi_mahasiswa/screens/mahasiswa/class_detail_screen.dart';
+import 'package:presensi_mahasiswa/screens/mahasiswa/detail_sesi_mahasiswa_screen.dart';
 import 'package:presensi_mahasiswa/services/class_repository.dart';
 import 'package:presensi_mahasiswa/services/session_service.dart';
 import 'package:presensi_mahasiswa/theme/app_theme.dart';
@@ -307,6 +310,11 @@ void main() {
     ('08-history', 'Riwayat Kehadiran'),
     ('09-closed-detail', 'Ditutup'),
     ('10-validation', 'Kode presensi tidak boleh kosong'),
+    ('11-join-class', 'Gabung kelas'),
+    ('12-class-detail', 'Tentang kelas'),
+    ('13-student-session', 'Presensi Sekarang'),
+    ('14-attendance-success', 'Presensi Berhasil!'),
+    ('15-code-error', 'Kode Tidak Ditemukan'),
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
@@ -374,6 +382,7 @@ void main() {
         case '06-student-dashboard':
         case '07-code-entry':
         case '10-validation':
+        case '15-code-error':
           child = ChangeNotifierProvider<MahasiswaProvider>.value(
             value: mahasiswa,
             child: const DashboardMahasiswaScreen(user: student),
@@ -382,6 +391,30 @@ void main() {
           child = ChangeNotifierProvider<MahasiswaProvider>.value(
             value: mahasiswa,
             child: const RiwayatScreen(user: student),
+          );
+        case '11-join-class':
+          child = ChangeNotifierProvider(
+            create: (_) =>
+                StudentClassProvider(CaptureClassRepository(), student),
+            child: const Scaffold(
+              body: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: JoinClassSheet(),
+                ),
+              ),
+            ),
+          );
+        case '12-class-detail':
+          child = const StudentClassDetailScreen(classModel: demoClass);
+        case '13-student-session':
+        case '14-attendance-success':
+          child = ChangeNotifierProvider<MahasiswaProvider>.value(
+            value: mahasiswa,
+            child: const DetailSesiMahasiswaScreen(
+              session: active,
+              kode: 'AB3X7K',
+            ),
           );
         default:
           child = MultiProvider(
@@ -441,8 +474,17 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 150));
-      if (name == '05-attendance-roster-status') {
+      if (name == '14-attendance-success') {
+        await tester.tap(find.text('Presensi Sekarang'));
+        await tester.pumpAndSettle();
+      } else if (name == '05-attendance-roster-status') {
         await tester.tap(find.text('Kelola Kehadiran').first);
+        await tester.pumpAndSettle();
+      } else if (name == '15-code-error') {
+        await tester.tap(find.text('Masukkan kode'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextFormField), 'XXXXXX');
+        await tester.tap(find.text('Lanjutkan'));
         await tester.pumpAndSettle();
       } else if (name == '07-code-entry') {
         await tester.tap(find.text('Masukkan kode'));

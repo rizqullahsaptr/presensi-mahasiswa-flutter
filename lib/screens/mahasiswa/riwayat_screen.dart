@@ -6,6 +6,9 @@ import '../../models/session_model.dart';
 import '../../models/attendance_model.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/app_tokens.dart';
+import '../../widgets/soft_card.dart';
+import '../../widgets/soft_icon_badge.dart';
 
 class RiwayatScreen extends StatefulWidget {
   final UserModel user;
@@ -34,6 +37,8 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: 24,
         title: const Text('Riwayat Kehadiran'),
         actions: [
           IconButton(
@@ -118,7 +123,15 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(status),
+                    label: Text(
+                      status,
+                      style: TextStyle(
+                        fontFamily: 'Roboto',
+                        color: _statusFilter == status
+                            ? Colors.white
+                            : AppColors.navy,
+                      ),
+                    ),
                     selected: _statusFilter == status,
                     onSelected: (_) => setState(() => _statusFilter = status),
                   ),
@@ -226,7 +239,7 @@ class _RiwayatKosong extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: AppTheme.textSecondary),
+            SoftIconBadge(icon: icon, size: 76),
             const SizedBox(height: 16),
             Text(
               message,
@@ -257,8 +270,14 @@ class _RiwayatCard extends StatelessWidget {
     final jam =
         '${waktu.hour.toString().padLeft(2, '0')}:${waktu.minute.toString().padLeft(2, '0')}';
 
-    return Card(
+    return SoftCard(
+      margin: const EdgeInsets.fromLTRB(24, 6, 24, 10),
+      padding: EdgeInsets.zero,
       child: ListTile(
+        leading: const SoftIconBadge(
+          icon: Icons.event_available_outlined,
+          size: 38,
+        ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         title: Text(
           session.judulSesi,
@@ -285,15 +304,14 @@ class _RiwayatCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
             color: statusColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+            borderRadius: BorderRadius.circular(AppRadii.pill),
           ),
           child: Text(
             attendance.status,
             style: TextStyle(
               color: statusColor,
               fontWeight: FontWeight.bold,
-              fontSize: 13,
+              fontSize: 11,
             ),
           ),
         ),

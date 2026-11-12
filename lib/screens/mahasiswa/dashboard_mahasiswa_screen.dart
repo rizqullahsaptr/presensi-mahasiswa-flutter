@@ -13,6 +13,7 @@ import '../../widgets/initials_avatar.dart';
 import '../../widgets/attendance_code_control.dart';
 import '../../widgets/recent_activity_card.dart';
 import '../../widgets/soft_card.dart';
+import '../../widgets/soft_icon_badge.dart';
 import 'detail_sesi_mahasiswa_screen.dart';
 
 class DashboardMahasiswaScreen extends StatefulWidget {
@@ -130,6 +131,10 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Center(
+                child: SoftIconBadge(icon: Icons.crop_free_rounded, size: 56),
+              ),
+              const SizedBox(height: 20),
               Text(
                 'Masukkan kode sesi',
                 style: Theme.of(context).textTheme.titleLarge,
@@ -144,6 +149,13 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
                 controller: _kodeCtrl,
                 autofocus: true,
                 maxLength: 6,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 22,
+                  letterSpacing: 6,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
+                ),
                 textCapitalization: TextCapitalization.characters,
                 textInputAction: TextInputAction.done,
                 decoration: const InputDecoration(

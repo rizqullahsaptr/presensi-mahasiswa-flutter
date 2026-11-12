@@ -52,7 +52,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Buat Kelas'));
+    final submit = find.widgetWithText(ElevatedButton, 'Buat Kelas');
+    await tester.ensureVisible(submit);
+    await tester.pumpAndSettle();
+    await tester.tap(submit);
     await tester.pump();
 
     expect(find.text('Kolom ini wajib diisi.'), findsNWidgets(2));

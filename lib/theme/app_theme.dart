@@ -46,10 +46,67 @@ class AppTheme {
           error: AppColors.danger,
         ),
     scaffoldBackgroundColor: background,
+    dialogTheme: DialogThemeData(
+      backgroundColor: const Color(0xFFF5F7FC),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+      titleTextStyle: const TextStyle(
+        fontFamily: 'Roboto',
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: AppColors.navy,
+      ),
+      contentTextStyle: const TextStyle(
+        fontFamily: 'Roboto',
+        fontSize: 14,
+        height: 1.5,
+        color: AppColors.textMuted,
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Color(0xFFF5F7FC),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.navy,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: const Color(0xFFF0F3FA),
+      selectedColor: AppColors.navy,
+      checkmarkColor: Colors.white,
+      side: BorderSide.none,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      labelStyle: WidgetStateTextStyle.resolveWith(
+        (states) => TextStyle(
+          fontFamily: 'Roboto',
+          color: states.contains(WidgetState.selected)
+              ? Colors.white
+              : AppColors.navy,
+          fontSize: 12,
+        ),
+      ),
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: background,
       foregroundColor: textPrimary,
       elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      titleTextStyle: TextStyle(
+        fontFamily: 'Roboto',
+        color: textPrimary,
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+      ),
       centerTitle: true,
     ),
     cardTheme: const CardThemeData(
@@ -67,7 +124,7 @@ class AppTheme {
         minimumSize: const Size.fromHeight(48),
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
       ),
     ),
@@ -77,23 +134,23 @@ class AppTheme {
         foregroundColor: primary,
         side: const BorderSide(color: AppColors.border),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadii.sm),
+          borderRadius: BorderRadius.circular(AppRadii.pill),
         ),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.powderBlue,
+      fillColor: const Color(0xFFEDF1F8),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
-        borderSide: const BorderSide(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        borderSide: const BorderSide(color: Color(0xFFE1E7F1)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadii.sm),
+        borderRadius: BorderRadius.circular(AppRadii.md),
         borderSide: const BorderSide(color: AppColors.navy, width: 1.4),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

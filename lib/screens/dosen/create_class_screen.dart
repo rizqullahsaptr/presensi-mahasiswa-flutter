@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../providers/class_provider.dart';
 import '../../theme/app_tokens.dart';
+import '../../widgets/soft_card.dart';
+import '../../widgets/soft_icon_badge.dart';
 
 class CreateClassScreen extends StatefulWidget {
   const CreateClassScreen({super.key});
@@ -80,58 +82,87 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
           child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              TextFormField(
-                controller: _course,
-                decoration: const InputDecoration(labelText: 'Mata kuliah'),
-                validator: _required,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _label,
-                decoration: const InputDecoration(
-                  labelText: 'Kelas',
-                  hintText: 'H',
-                ),
-                validator: _required,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _semester,
-                decoration: const InputDecoration(labelText: 'Semester'),
-                validator: _required,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _description,
-                maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Deskripsi (opsional)',
+              const Center(child: SoftIconBadge(icon: Icons.layers_outlined)),
+              const SizedBox(height: 20),
+              const Text(
+                'Ruang belajar baru',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
                 ),
               ),
-              const SizedBox(height: 22),
-              ElevatedButton(
-                onPressed:
-                    provider.operationState == ClassOperationState.loading
-                    ? null
-                    : _submit,
-                child: provider.operationState == ClassOperationState.loading
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Text('Buat Kelas'),
+              const SizedBox(height: 6),
+              const Text(
+                'Siapkan kelas, lalu bagikan kode kepada mahasiswa.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.textMuted),
               ),
-              if (provider.operationState == ClassOperationState.error) ...[
-                const SizedBox(height: 10),
-                Text(
-                  provider.errorMessage ?? 'Kelas gagal dibuat.',
-                  style: const TextStyle(color: AppColors.danger),
+              const SizedBox(height: 24),
+              SoftCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: _course,
+                      decoration: const InputDecoration(
+                        labelText: 'Mata kuliah',
+                      ),
+                      validator: _required,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _label,
+                      decoration: const InputDecoration(
+                        labelText: 'Kelas',
+                        hintText: 'H',
+                      ),
+                      validator: _required,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _semester,
+                      decoration: const InputDecoration(labelText: 'Semester'),
+                      validator: _required,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _description,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: 'Deskripsi (opsional)',
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    ElevatedButton(
+                      onPressed:
+                          provider.operationState == ClassOperationState.loading
+                          ? null
+                          : _submit,
+                      child:
+                          provider.operationState == ClassOperationState.loading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text('Buat Kelas'),
+                    ),
+                    if (provider.operationState ==
+                        ClassOperationState.error) ...[
+                      const SizedBox(height: 10),
+                      Text(
+                        provider.errorMessage ?? 'Kelas gagal dibuat.',
+                        style: const TextStyle(color: AppColors.danger),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         ),
