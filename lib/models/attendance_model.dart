@@ -5,12 +5,16 @@ class AttendanceModel {
   final String studentId;
   final String status; // 'Hadir' | 'Izin' | 'Sakit' | 'Alpha'
   final int waktuPresensi;
+  final String? updatedBy;
+  final int? updatedAt;
 
   const AttendanceModel({
     required this.sessionId,
     required this.studentId,
     required this.status,
     required this.waktuPresensi,
+    this.updatedBy,
+    this.updatedAt,
   });
 
   factory AttendanceModel.fromMap(
@@ -23,6 +27,8 @@ class AttendanceModel {
       studentId: studentId,
       status: (map['status'] as String?) ?? 'Alpha',
       waktuPresensi: (map['waktuPresensi'] as int?) ?? 0,
+      updatedBy: map['updatedBy'] as String?,
+      updatedAt: (map['updatedAt'] as num?)?.toInt(),
     );
   }
 
@@ -36,7 +42,17 @@ class AttendanceModel {
     'studentId': studentId,
     'status': status,
     'waktuPresensi': waktuPresensi,
+    if (updatedBy != null) 'updatedBy': updatedBy,
+    if (updatedAt != null) 'updatedAt': updatedAt,
   };
+}
+
+String resolveDisplayStatus({
+  required bool sessionActive,
+  required AttendanceModel? attendance,
+}) {
+  if (attendance != null) return attendance.status;
+  return sessionActive ? 'Belum presensi' : 'Alpha';
 }
 
 // Kelas bantuan untuk menampilkan data kehadiran mahasiswa di Detail Sesi Dosen
