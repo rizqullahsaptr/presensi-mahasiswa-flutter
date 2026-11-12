@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
-import '../../providers/auth_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../services/session_service.dart';
+import '../../theme/app_tokens.dart';
+import '../../widgets/floating_nav_bar.dart';
 import 'dashboard_dosen_screen.dart';
 import 'daftar_sesi_screen.dart';
 
-/// Shell dosen dengan bottom navigation: Beranda | Sesi | Keluar
+/// Shell dosen: Beranda | Kelas | Rekap.
 class DosenShell extends StatefulWidget {
   final UserModel user;
   const DosenShell({super.key, required this.user});
@@ -29,33 +30,26 @@ class _DosenShellState extends State<DosenShell> {
           final screens = [
             DashboardDosenScreen(user: widget.user),
             DafSesiScreen(user: widget.user),
+            const _PendingRecapScreen(),
           ];
 
           return Scaffold(
             body: IndexedStack(index: _selectedIndex, children: screens),
-            bottomNavigationBar: BottomNavigationBar(
+            bottomNavigationBar: FloatingNavBar(
               currentIndex: _selectedIndex,
-              onTap: (i) {
-                if (i == 2) {
-                  _confirmLogout(context);
-                } else {
-                  setState(() => _selectedIndex = i);
-                }
-              },
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.home_outlined),
-                  activeIcon: Icon(Icons.home),
+              onChanged: (i) => setState(() => _selectedIndex = i),
+              destinations: const [
+                FloatingNavDestination(
+                  icon: Icons.home_outlined,
                   label: 'Beranda',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.list_alt_outlined),
-                  activeIcon: Icon(Icons.list_alt),
-                  label: 'Sesi',
+                FloatingNavDestination(
+                  icon: Icons.layers_outlined,
+                  label: 'Kelas',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.logout),
-                  label: 'Keluar',
+                FloatingNavDestination(
+                  icon: Icons.analytics_outlined,
+                  label: 'Rekap',
                 ),
               ],
             ),
@@ -64,27 +58,18 @@ class _DosenShellState extends State<DosenShell> {
       ),
     );
   }
+}
 
-  void _confirmLogout(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Keluar'),
-        content: const Text('Yakin ingin keluar dari aplikasi?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              context.read<AuthProvider>().logout();
-            },
-            child: const Text('Keluar', style: TextStyle(color: Colors.red)),
-          ),
-        ],
+class _PendingRecapScreen extends StatelessWidget {
+  const _PendingRecapScreen();
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Rekap')),
+    body: const Center(
+      child: Text(
+        'Rekap kelas sedang disiapkan.',
+        style: TextStyle(color: AppColors.textMuted),
       ),
-    );
-  }
+    ),
+  );
 }

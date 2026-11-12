@@ -3,14 +3,39 @@ import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
 import '../../models/session_model.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/initials_avatar.dart';
 import 'buat_sesi_screen.dart';
 import 'detail_sesi_dosen_screen.dart';
 
 class DashboardDosenScreen extends StatelessWidget {
   final UserModel user;
   const DashboardDosenScreen({super.key, required this.user});
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar'),
+        content: const Text('Yakin ingin keluar dari aplikasi?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await context.read<AuthProvider>().logout();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +44,19 @@ class DashboardDosenScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: const Text('Dashboard Dosen'),
+        title: const Text('PresensiIN'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 110),
-                child: Text(
-                  user.nama,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
+          PopupMenuButton<String>(
+            tooltip: 'Profil',
+            onSelected: (value) {
+              if (value == 'logout') _confirmLogout(context);
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'logout', child: Text('Keluar')),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: InitialsAvatar(name: user.nama, radius: 18),
             ),
           ),
         ],

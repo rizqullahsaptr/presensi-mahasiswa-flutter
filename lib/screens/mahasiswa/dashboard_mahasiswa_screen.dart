@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/validators.dart';
+import '../../widgets/initials_avatar.dart';
 import 'detail_sesi_mahasiswa_screen.dart';
 
 class DashboardMahasiswaScreen extends StatefulWidget {
@@ -66,6 +68,29 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
       });
     } else {
       _showStatusDialog(status, sesi?.judulSesi);
+    }
+  }
+
+  Future<void> _confirmLogout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar'),
+        content: const Text('Yakin ingin keluar dari aplikasi?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await context.read<AuthProvider>().logout();
     }
   }
 
@@ -149,20 +174,19 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
-        title: const Text('Dashboard Mahasiswa'),
+        title: const Text('PresensiIN'),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 110),
-                child: Text(
-                  widget.user.nama,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13),
-                ),
-              ),
+          PopupMenuButton<String>(
+            tooltip: 'Profil',
+            onSelected: (value) {
+              if (value == 'logout') _confirmLogout();
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(value: 'logout', child: Text('Keluar')),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: InitialsAvatar(name: widget.user.nama, radius: 18),
             ),
           ),
         ],

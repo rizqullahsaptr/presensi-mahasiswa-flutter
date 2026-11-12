@@ -3,11 +3,11 @@ import 'package:presensi_mahasiswa/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  test('AppTheme palet warna dan status konsisten dengan Tahap 2', () {
-    expect(StatusColors.hadir, equals(const Color(0xFF2E7D32)));
-    expect(StatusColors.izin, equals(const Color(0xFF1565C0)));
-    expect(StatusColors.sakit, equals(const Color(0xFFF57F17)));
-    expect(StatusColors.alpha, equals(const Color(0xFFC62828)));
+  test('AppTheme palet status mengikuti desain navy yang disetujui', () {
+    expect(StatusColors.hadir, equals(const Color(0xFF5E8FB5)));
+    expect(StatusColors.izin, equals(const Color(0xFF244E73)));
+    expect(StatusColors.sakit, equals(const Color(0xFFC07A2B)));
+    expect(StatusColors.alpha, equals(const Color(0xFFB64B55)));
 
     expect(StatusColors.forStatus('Hadir'), equals(StatusColors.hadir));
     expect(StatusColors.forStatus('Izin'), equals(StatusColors.izin));
