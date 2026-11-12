@@ -33,9 +33,16 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
     final sessions = context.watch<StudentSessionProvider>();
     return Scaffold(
       appBar: AppBar(
+        centerTitle: false,
+        titleSpacing: 24,
         title: const Text('Kelas Saya'),
         actions: [
           TextButton.icon(
+            style: TextButton.styleFrom(
+              backgroundColor: const Color(0xFFF0F3FA),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              shape: const StadiumBorder(),
+            ),
             onPressed: () => JoinClassSheet.show(context),
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Gabung'),
@@ -97,10 +104,17 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                     ),
                   ),
                   const SizedBox(height: 14),
+                  Text(
+                    summary.total == 0
+                        ? 'Belum ada riwayat pertemuan'
+                        : '${summary.hadir} dari ${summary.total} hadir',
+                    style: const TextStyle(fontSize: 13, color: AppColors.navy),
+                  ),
+                  const SizedBox(height: 10),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                     child: SizedBox(
-                      height: 7,
+                      height: 12,
                       child: Stack(
                         children: [
                           const ColoredBox(
@@ -108,6 +122,7 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                             child: SizedBox.expand(),
                           ),
                           FractionallySizedBox(
+                            heightFactor: 1,
                             widthFactor: progress.clamp(0, 1),
                             child: const DecoratedBox(
                               decoration: BoxDecoration(
@@ -123,16 +138,6 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    summary.total == 0
-                        ? 'Belum ada riwayat pertemuan'
-                        : '${summary.attendanceRate.toStringAsFixed(0)}% hadir',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.textMuted,
                     ),
                   ),
                 ],

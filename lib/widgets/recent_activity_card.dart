@@ -24,14 +24,23 @@ class RecentActivityCard extends StatelessWidget {
         const CircleAvatar(
           radius: 18,
           backgroundColor: AppColors.powderBlue,
-          child: Icon(Icons.history, size: 18, color: AppColors.navy),
+          child: Icon(
+            Icons.check_circle_outline,
+            size: 21,
+            color: AppColors.navy,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
@@ -43,12 +52,19 @@ class RecentActivityCard extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          status,
-          style: const TextStyle(
-            color: AppColors.navyAccent,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: AppColors.powderBlue,
+            borderRadius: BorderRadius.circular(AppRadii.pill),
+          ),
+          child: Text(
+            status,
+            style: const TextStyle(
+              color: AppColors.navyAccent,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const Icon(Icons.chevron_right, size: 18),

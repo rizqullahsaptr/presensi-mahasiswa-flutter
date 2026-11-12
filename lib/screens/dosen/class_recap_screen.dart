@@ -63,6 +63,7 @@ class ClassRecapScreen extends StatelessWidget {
                             child: SizedBox.expand(),
                           ),
                           FractionallySizedBox(
+                            heightFactor: 1,
                             widthFactor: (summary.attendanceRate / 100).clamp(
                               0,
                               1,

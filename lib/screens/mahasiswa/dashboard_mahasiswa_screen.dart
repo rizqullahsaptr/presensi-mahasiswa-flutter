@@ -251,41 +251,44 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      appBar: AppBar(
-        title: const Text('PresensiIN'),
-        actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Profil',
-            onSelected: (value) {
-              if (value == 'logout') _confirmLogout();
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'logout', child: Text('Keluar')),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: InitialsAvatar(name: widget.user.nama, radius: 18),
-            ),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Hai, ${widget.user.nama.split(' ').first}',
-                style: Theme.of(context).textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Hai, ${widget.user.nama.split(' ').first}',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
+                          'Siap untuk kuliah hari ini?',
+                          style: TextStyle(color: AppColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Profil',
+                    onSelected: (value) {
+                      if (value == 'logout') _confirmLogout();
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'logout', child: Text('Keluar')),
+                    ],
+                    child: InitialsAvatar(name: widget.user.nama, radius: 23),
+                  ),
+                ],
               ),
-              const SizedBox(height: 3),
-              const Text(
-                'Siap untuk kuliah hari ini?',
-                style: TextStyle(color: AppColors.textMuted),
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 28),
               SoftCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -307,8 +310,10 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Kelas aktif',
+                          Text(
+                            recentSession?.isAktif == true
+                                ? 'Sesi aktif'
+                                : 'Pertemuan terakhir',
                             style: TextStyle(
                               fontSize: 11,
                               color: AppColors.textMuted,
@@ -331,26 +336,30 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 22),
               Center(
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    AttendanceCodeControl(
-                      onTap: isLoading ? null : _showCodeSheet,
-                    ),
-                    if (isLoading)
-                      const Positioned(
-                        bottom: 18,
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      AttendanceCodeControl(
+                        onTap: isLoading ? null : _showCodeSheet,
                       ),
-                  ],
+                      if (isLoading)
+                        const Positioned(
+                          bottom: 18,
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 26),
               const Text(
                 'Aktivitas terakhir',
                 style: TextStyle(fontWeight: FontWeight.w800),

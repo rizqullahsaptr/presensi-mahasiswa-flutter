@@ -29,9 +29,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('Kelas'), findsOneWidget);
-    expect(find.text('Riwayat'), findsOneWidget);
+    expect(find.byTooltip('Beranda'), findsOneWidget);
+    expect(find.byTooltip('Kelas'), findsOneWidget);
+    expect(find.byTooltip('Riwayat'), findsOneWidget);
     expect(find.text('Keluar'), findsNothing);
   });
 
@@ -61,9 +61,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Beranda'), findsOneWidget);
-    expect(find.text('Kelas'), findsOneWidget);
-    expect(find.text('Rekap'), findsOneWidget);
+    expect(find.byTooltip('Beranda'), findsOneWidget);
+    expect(find.byTooltip('Kelas'), findsOneWidget);
+    expect(find.byTooltip('Rekap'), findsOneWidget);
   });
 
   test('test fixture contains no credential', () {

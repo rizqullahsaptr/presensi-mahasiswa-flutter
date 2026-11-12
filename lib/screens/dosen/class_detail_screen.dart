@@ -43,12 +43,49 @@ class LecturerClassDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Peserta'),
-              Tab(text: 'Pertemuan'),
-              Tab(text: 'Rekap'),
-            ],
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(88),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
+              child: SoftCard(
+                padding: const EdgeInsets.all(5),
+                child: TabBar(
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: AppColors.navy,
+                  labelStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  indicator: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadii.md),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.navyAccent, AppColors.navy],
+                    ),
+                  ),
+                  tabs: const [
+                    Tab(
+                      icon: Icon(Icons.people_outline, size: 20),
+                      text: 'Peserta',
+                      height: 58,
+                    ),
+                    Tab(
+                      icon: Icon(Icons.calendar_today_outlined, size: 20),
+                      text: 'Pertemuan',
+                      height: 58,
+                    ),
+                    Tab(
+                      icon: Icon(Icons.analytics_outlined, size: 20),
+                      text: 'Rekap',
+                      height: 58,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         body: TabBarView(
@@ -374,6 +411,7 @@ class _MeetingCard extends StatelessWidget {
                         child: SizedBox.expand(),
                       ),
                       FractionallySizedBox(
+                        heightFactor: 1,
                         widthFactor: fraction,
                         child: const DecoratedBox(
                           decoration: BoxDecoration(

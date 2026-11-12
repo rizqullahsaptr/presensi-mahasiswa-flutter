@@ -25,6 +25,7 @@ import 'package:presensi_mahasiswa/screens/mahasiswa/riwayat_screen.dart';
 import 'package:presensi_mahasiswa/services/class_repository.dart';
 import 'package:presensi_mahasiswa/services/session_service.dart';
 import 'package:presensi_mahasiswa/theme/app_theme.dart';
+import 'package:presensi_mahasiswa/widgets/floating_nav_bar.dart';
 
 // Deterministic, invented demonstration records. These are NOT Firebase results.
 const lecturer = UserModel(
@@ -309,6 +310,9 @@ void main() {
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
+      final previousShadows = debugDisableShadows;
+      debugDisableShadows = false;
+      addTearDown(() => debugDisableShadows = previousShadows);
       await loadCaptureFonts();
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
@@ -396,6 +400,30 @@ void main() {
           );
       }
 
+      if (name == '06-student-dashboard') {
+        child = Scaffold(
+          body: child,
+          bottomNavigationBar: FloatingNavBar(
+            currentIndex: 0,
+            onChanged: (_) {},
+            destinations: const [
+              FloatingNavDestination(
+                icon: Icons.home_outlined,
+                label: 'Beranda',
+              ),
+              FloatingNavDestination(
+                icon: Icons.layers_outlined,
+                label: 'Kelas',
+              ),
+              FloatingNavDestination(
+                icon: Icons.history_outlined,
+                label: 'Riwayat',
+              ),
+            ],
+          ),
+        );
+      }
+
       await tester.pumpWidget(
         RepaintBoundary(
           key: key,
@@ -448,6 +476,7 @@ void main() {
         image.dispose();
       });
       debugPrint('CAPTURED $name');
+      debugDisableShadows = previousShadows;
     });
   }
 }

@@ -19,10 +19,25 @@ class SoftCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: margin,
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFAFBFF), Color(0xFFF0F3FA)],
+      ),
       borderRadius: BorderRadius.circular(AppRadii.md),
-      border: Border.all(color: AppColors.border.withValues(alpha: .72)),
-      boxShadow: AppShadows.soft,
+      border: Border.all(color: Colors.white.withValues(alpha: .75)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0xFFFFFFFF),
+          blurRadius: 12,
+          offset: Offset(-4, -4),
+        ),
+        BoxShadow(
+          color: Color(0x162F456E),
+          blurRadius: 16,
+          offset: Offset(4, 7),
+        ),
+      ],
     ),
     child: Material(
       color: Colors.transparent,

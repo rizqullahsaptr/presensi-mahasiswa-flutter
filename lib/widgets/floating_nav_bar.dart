@@ -21,16 +21,16 @@ class FloatingNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    minimum: const EdgeInsets.fromLTRB(18, 6, 18, 12),
+    minimum: const EdgeInsets.fromLTRB(32, 8, 32, 18),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        border: Border.all(color: AppColors.border),
+        color: const Color(0xFFF1F4FA),
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        border: Border.all(color: Colors.white.withValues(alpha: .8)),
         boxShadow: AppShadows.soft,
       ),
       child: SizedBox(
-        height: 62,
+        height: 66,
         child: Row(
           children: [
             for (var index = 0; index < destinations.length; index++)
@@ -60,33 +60,38 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.navy : AppColors.textMuted;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.powderBlue : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadii.pill),
-            ),
-            child: Icon(destination.icon, size: 20, color: color),
+    final color = selected ? Colors.white : AppColors.navy;
+    return Semantics(
+      label: destination.label,
+      selected: selected,
+      button: true,
+      child: Tooltip(
+        message: destination.label,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: selected
+                      ? const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.navyAccent, AppColors.navy],
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                ),
+                child: Icon(destination.icon, size: 23, color: color),
+              ),
+            ],
           ),
-          const SizedBox(height: 2),
-          Text(
-            destination.label,
-            maxLines: 1,
-            style: TextStyle(
-              color: color,
-              fontSize: 10.5,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
