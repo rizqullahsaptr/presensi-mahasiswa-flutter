@@ -1,0 +1,720 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/attendance_model.dart';
+import '../../models/class_member_model.dart';
+import '../../models/class_model.dart';
+import '../../models/session_model.dart';
+import '../../providers/class_provider.dart';
+import '../../providers/session_provider.dart';
+import '../../services/session_repository.dart';
+import '../../theme/app_tokens.dart';
+import '../../widgets/soft_card.dart';
+import 'class_recap_screen.dart';
+
+class LecturerClassDetailScreen extends StatelessWidget {
+  const LecturerClassDetailScreen({
+    super.key,
+    required this.classModel,
+    this.initialTab = 0,
+  });
+
+  final ClassModel classModel;
+  final int initialTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      initialIndex: initialTab,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(classModel.namaMataKuliah),
+              Text(
+                'Kelas ${classModel.labelKelas} • ${classModel.semester}',
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Peserta'),
+              Tab(text: 'Pertemuan'),
+              Tab(text: 'Rekap'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            _ParticipantsTab(classModel: classModel),
+            _MeetingsTab(classModel: classModel),
+            ClassRecapScreen(classModel: classModel, embedded: true),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ParticipantsTab extends StatefulWidget {
+  const _ParticipantsTab({required this.classModel});
+
+  final ClassModel classModel;
+
+  @override
+  State<_ParticipantsTab> createState() => _ParticipantsTabState();
+}
+
+class _ParticipantsTabState extends State<_ParticipantsTab> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.read<LecturerClassProvider>();
+    return StreamBuilder<List<ClassMemberModel>>(
+      stream: provider.watchMembers(widget.classModel.classId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return const Center(child: Text('Peserta gagal dimuat.'));
+        }
+        final members = (snapshot.data ?? const <ClassMemberModel>[]).where((
+          member,
+        ) {
+          final needle = _query.toLowerCase();
+          return member.nama.toLowerCase().contains(needle) ||
+              member.identitas.toLowerCase().contains(needle);
+        }).toList();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            SoftCard(
+              child: Row(
+                children: [
+                  const Icon(Icons.key_outlined, color: AppColors.navy),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Kode gabung kelas',
+                          style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                        SelectableText(
+                          widget.classModel.joinCode,
+                          style: const TextStyle(
+                            color: AppColors.navy,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${snapshot.data?.where((item) => item.isActive).length ?? 0} aktif',
+                    style: const TextStyle(
+                      color: AppColors.navyAccent,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              onChanged: (value) => setState(() => _query = value.trim()),
+              decoration: const InputDecoration(
+                hintText: 'Cari nama atau NIM',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (members.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 48),
+                child: Center(
+                  child: Text(
+                    'Belum ada peserta yang cocok.',
+                    style: TextStyle(color: AppColors.textMuted),
+                  ),
+                ),
+              )
+            else
+              ...members.map(
+                (member) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: SoftCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: AppColors.powderBlue,
+                          child: Text(
+                            _initial(member.nama),
+                            style: const TextStyle(
+                              color: AppColors.navy,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                member.nama,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                member.identitas,
+                                style: const TextStyle(
+                                  color: AppColors.textMuted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch.adaptive(
+                          value: member.isActive,
+                          onChanged: (active) => provider.setMemberActive(
+                            classId: widget.classModel.classId,
+                            studentId: member.studentId,
+                            active: active,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MeetingsTab extends StatelessWidget {
+  const _MeetingsTab({required this.classModel});
+
+  final ClassModel classModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.read<LecturerSessionProvider>();
+    return StreamBuilder<List<SessionModel>>(
+      stream: provider.watchClassSessions(classModel.classId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return const Center(child: Text('Pertemuan gagal dimuat.'));
+        }
+        final sessions = snapshot.data ?? const <SessionModel>[];
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+          children: [
+            ElevatedButton.icon(
+              onPressed: () => _showCreateMeeting(context, classModel),
+              icon: const Icon(Icons.add),
+              label: const Text('Buat Pertemuan'),
+            ),
+            const SizedBox(height: 16),
+            if (sessions.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 48),
+                child: Center(
+                  child: Text(
+                    'Belum ada pertemuan.',
+                    style: TextStyle(color: AppColors.textMuted),
+                  ),
+                ),
+              )
+            else
+              ...sessions.map(
+                (session) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _MeetingCard(session: session),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MeetingCard extends StatelessWidget {
+  const _MeetingCard({required this.session});
+
+  final SessionModel session;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.read<LecturerSessionProvider>();
+    return StreamBuilder<List<AttendanceEntry>>(
+      stream: provider.watchSessionAttendance(session.sessionId),
+      builder: (context, snapshot) {
+        final entries = snapshot.data ?? const <AttendanceEntry>[];
+        final hadir = entries.where((item) => item.status == 'Hadir').length;
+        final fraction = entries.isEmpty ? 0.0 : hadir / entries.length;
+        return SoftCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pertemuan ${session.nomorPertemuan ?? '-'}',
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          session.judulSesi,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (session.informasiPertemuan.isNotEmpty)
+                          Text(
+                            session.informasiPertemuan,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 12,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  _StatusPill(active: session.isAktif),
+                ],
+              ),
+              if (session.isAktif) ...[
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.key_outlined,
+                      size: 16,
+                      color: AppColors.navy,
+                    ),
+                    const SizedBox(width: 6),
+                    SelectableText(
+                      session.kodePresensi,
+                      style: const TextStyle(
+                        color: AppColors.navy,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  const Text(
+                    'Kehadiran',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '$hadir / ${entries.length} hadir',
+                    style: const TextStyle(
+                      color: AppColors.navy,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 7),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                child: SizedBox(
+                  height: 8,
+                  child: Stack(
+                    children: [
+                      const ColoredBox(
+                        color: AppColors.powderBlue,
+                        child: SizedBox.expand(),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: fraction,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.progressStart,
+                                AppColors.progressMiddle,
+                                AppColors.progressEnd,
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _showRoster(context, session),
+                      child: const Text('Kelola Kehadiran'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => session.isAktif
+                          ? _close(context, provider)
+                          : _open(context, provider),
+                      child: Text(session.isAktif ? 'Tutup Sesi' : 'Buka Sesi'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _open(
+    BuildContext context,
+    LecturerSessionProvider provider,
+  ) async {
+    final result = await provider.openClassSession(session.sessionId);
+    if (!context.mounted) return;
+    final message = switch (result) {
+      OpenSessionResult.opened ||
+      OpenSessionResult.reopened => 'Sesi berhasil dibuka.',
+      OpenSessionResult.classAlreadyHasActiveSession =>
+        'Tutup sesi aktif lain di kelas ini terlebih dahulu.',
+      OpenSessionResult.noParticipants =>
+        'Tambahkan peserta aktif sebelum membuka sesi.',
+      null => provider.errorMessage ?? 'Sesi gagal dibuka.',
+    };
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _close(
+    BuildContext context,
+    LecturerSessionProvider provider,
+  ) async {
+    final success = await provider.closeClassSession(session.sessionId);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success ? 'Sesi ditutup.' : provider.errorMessage ?? 'Gagal.',
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    decoration: BoxDecoration(
+      color: active ? AppColors.powderBlue : AppColors.background,
+      borderRadius: BorderRadius.circular(AppRadii.pill),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Text(
+      active ? 'Sesi aktif' : 'Ditutup',
+      style: TextStyle(
+        color: active ? AppColors.navyAccent : AppColors.textMuted,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+}
+
+Future<void> _showCreateMeeting(
+  BuildContext context,
+  ClassModel classModel,
+) async {
+  final provider = context.read<LecturerSessionProvider>();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => ChangeNotifierProvider.value(
+      value: provider,
+      child: _CreateMeetingSheet(classModel: classModel),
+    ),
+  );
+}
+
+class _CreateMeetingSheet extends StatefulWidget {
+  const _CreateMeetingSheet({required this.classModel});
+
+  final ClassModel classModel;
+
+  @override
+  State<_CreateMeetingSheet> createState() => _CreateMeetingSheetState();
+}
+
+class _CreateMeetingSheetState extends State<_CreateMeetingSheet> {
+  final _formKey = GlobalKey<FormState>();
+  final _number = TextEditingController();
+  final _title = TextEditingController();
+  final _information = TextEditingController();
+
+  @override
+  void dispose() {
+    _number.dispose();
+    _title.dispose();
+    _information.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final result = await context
+        .read<LecturerSessionProvider>()
+        .createClassSession(
+          classId: widget.classModel.classId,
+          nomorPertemuan: int.parse(_number.text),
+          judulSesi: _title.text.trim(),
+          informasiPertemuan: _information.text.trim(),
+        );
+    if (!mounted) return;
+    if (result != null) {
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<LecturerSessionProvider>();
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Buat Pertemuan',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _number,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Pertemuan ke-'),
+                validator: (value) {
+                  final number = int.tryParse(value ?? '');
+                  return number == null || number <= 0
+                      ? 'Masukkan nomor pertemuan yang valid.'
+                      : null;
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _title,
+                decoration: const InputDecoration(labelText: 'Judul'),
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Judul wajib diisi.'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _information,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'Informasi (opsional)',
+                ),
+              ),
+              const SizedBox(height: 18),
+              ElevatedButton(
+                onPressed: provider.actionState == SessionActionState.loading
+                    ? null
+                    : _submit,
+                child: const Text('Simpan Pertemuan'),
+              ),
+              if (provider.actionState ==
+                  SessionActionState.recoverableError) ...[
+                const SizedBox(height: 8),
+                Text(
+                  provider.errorMessage ?? 'Pertemuan gagal dibuat.',
+                  style: const TextStyle(color: AppColors.danger),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _showRoster(BuildContext context, SessionModel session) async {
+  final provider = context.read<LecturerSessionProvider>();
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => ChangeNotifierProvider.value(
+      value: provider,
+      child: _SessionRosterSheet(session: session),
+    ),
+  );
+}
+
+class _SessionRosterSheet extends StatelessWidget {
+  const _SessionRosterSheet({required this.session});
+
+  final SessionModel session;
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.read<LecturerSessionProvider>();
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .72,
+        child: Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Kehadiran • Pertemuan ${session.nomorPertemuan ?? '-'}',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<List<AttendanceEntry>>(
+                stream: provider.watchSessionAttendance(session.sessionId),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final entries = snapshot.data!;
+                  if (entries.isEmpty) {
+                    return const Center(child: Text('Belum ada peserta.'));
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                    itemCount: entries.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(entry.nama),
+                        subtitle: Text(entry.identitas),
+                        trailing: DropdownButton<String>(
+                          value: _editableStatus(entry.status),
+                          underline: const SizedBox.shrink(),
+                          items: const ['Hadir', 'Izin', 'Sakit', 'Alpha']
+                              .map(
+                                (status) => DropdownMenuItem(
+                                  value: status,
+                                  child: Text(status),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (status) {
+                            if (status == null) return;
+                            provider.correctAttendance(
+                              sessionId: session.sessionId,
+                              studentId: entry.studentId,
+                              status: status,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _editableStatus(String value) =>
+    const {'Hadir', 'Izin', 'Sakit', 'Alpha'}.contains(value) ? value : 'Alpha';
+
+String _initial(String value) {
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? '?' : trimmed[0].toUpperCase();
+}

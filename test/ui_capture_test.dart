@@ -7,16 +7,22 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:presensi_mahasiswa/models/attendance_model.dart';
+import 'package:presensi_mahasiswa/models/attendance_summary.dart';
+import 'package:presensi_mahasiswa/models/class_member_model.dart';
+import 'package:presensi_mahasiswa/models/class_model.dart';
 import 'package:presensi_mahasiswa/models/session_model.dart';
+import 'package:presensi_mahasiswa/models/session_participant_model.dart';
 import 'package:presensi_mahasiswa/models/user_model.dart';
 import 'package:presensi_mahasiswa/providers/auth_provider.dart';
+import 'package:presensi_mahasiswa/providers/class_provider.dart';
 import 'package:presensi_mahasiswa/providers/session_provider.dart';
 import 'package:presensi_mahasiswa/screens/auth/login_screen.dart';
-import 'package:presensi_mahasiswa/screens/dosen/buat_sesi_screen.dart';
-import 'package:presensi_mahasiswa/screens/dosen/dashboard_dosen_screen.dart';
-import 'package:presensi_mahasiswa/screens/dosen/detail_sesi_dosen_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/class_detail_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/create_class_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/lecturer_dashboard_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/dashboard_mahasiswa_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/riwayat_screen.dart';
+import 'package:presensi_mahasiswa/services/class_repository.dart';
 import 'package:presensi_mahasiswa/services/session_service.dart';
 import 'package:presensi_mahasiswa/theme/app_theme.dart';
 
@@ -37,6 +43,8 @@ const student = UserModel(
 );
 const active = SessionModel(
   sessionId: 'demo-sesi-1',
+  classId: 'demo-kelas-1',
+  nomorPertemuan: 5,
   judulSesi: 'Mobile Programming',
   informasiPertemuan: 'Pertemuan 5 · Flutter dan Firebase',
   lecturerId: 'demo-dosen',
@@ -47,6 +55,8 @@ const active = SessionModel(
 );
 const closed = SessionModel(
   sessionId: 'demo-sesi-2',
+  classId: 'demo-kelas-1',
+  nomorPertemuan: 4,
   judulSesi: 'Basis Data',
   informasiPertemuan: 'Pertemuan 4 · Query SQL',
   lecturerId: 'demo-dosen',
@@ -55,6 +65,19 @@ const closed = SessionModel(
   waktuDibuat: 1791072000000,
   waktuDibuka: 1791072600000,
   waktuDitutup: 1791076200000,
+);
+const demoClass = ClassModel(
+  classId: 'demo-kelas-1',
+  lecturerId: 'demo-dosen',
+  namaMataKuliah: 'Mobile Programming',
+  labelKelas: 'H',
+  semester: 'Ganjil 2026/2027',
+  deskripsi: 'Flutter dan Firebase',
+  joinCode: 'KLS2H6',
+  status: 'aktif',
+  createdAt: 1790000000000,
+  updatedAt: 1790000000000,
+  activeSessionId: 'demo-sesi-1',
 );
 const roster = <AttendanceEntry>[
   AttendanceEntry(
@@ -94,6 +117,7 @@ class CaptureSessionService extends SessionService {
   final _sessions = Stream<List<SessionModel>>.value([active, closed]);
   final _details = <String, Stream<SessionModel?>>{};
   final _rosters = <String, Stream<List<AttendanceEntry>>>{};
+  final _classSessions = Stream<List<SessionModel>>.value([active, closed]);
 
   @override
   Stream<List<SessionModel>> streamSesiDosen(String lecturerId) => _sessions;
@@ -107,6 +131,38 @@ class CaptureSessionService extends SessionService {
   @override
   Stream<List<AttendanceEntry>> streamKehadiranSesi(String sessionId) =>
       _rosters.putIfAbsent(sessionId, () => Stream.value(roster));
+
+  @override
+  Stream<List<SessionModel>> watchClassSessions(String classId) =>
+      _classSessions;
+
+  @override
+  Stream<List<SessionModel>> watchLegacySessions(String lecturerId) =>
+      Stream.value(const []);
+
+  @override
+  Stream<List<AttendanceEntry>> watchSessionAttendance(String sessionId) =>
+      Stream.value(roster);
+
+  @override
+  Stream<List<SessionParticipantModel>> watchParticipants(String sessionId) =>
+      Stream.value(
+        roster
+            .map(
+              (entry) => SessionParticipantModel(
+                sessionId: sessionId,
+                studentId: entry.studentId,
+                nama: entry.nama,
+                identitas: entry.identitas,
+                includedAt: 1790000000000,
+              ),
+            )
+            .toList(),
+      );
+
+  @override
+  Future<AttendanceSummary> getClassSummary(String classId) async =>
+      const AttendanceSummary(hadir: 5, izin: 1, sakit: 1, alpha: 1);
 
   @override
   Future<List<Map<String, dynamic>>> getRiwayatMahasiswa(
@@ -141,6 +197,61 @@ class CaptureSessionService extends SessionService {
     required String kodeInput,
     required String studentId,
   }) async => 'berhasil';
+}
+
+class CaptureClassRepository implements ClassRepository {
+  final _classes = Stream<List<ClassModel>>.value(const [demoClass]);
+  final _members = Stream<List<ClassMemberModel>>.value(const [
+    ClassMemberModel(
+      classId: 'demo-kelas-1',
+      studentId: 'demo-mahasiswa',
+      nama: 'Alya Putri',
+      identitas: '2310114001',
+      joinedAt: 1790000000000,
+      status: 'aktif',
+    ),
+    ClassMemberModel(
+      classId: 'demo-kelas-1',
+      studentId: 'demo-bima',
+      nama: 'Bima Santoso',
+      identitas: '2310114002',
+      joinedAt: 1790000000000,
+      status: 'aktif',
+    ),
+  ]);
+
+  @override
+  Stream<List<ClassModel>> watchLecturerClasses(String lecturerId) => _classes;
+
+  @override
+  Stream<List<ClassMemberModel>> watchMembers(String classId) => _members;
+
+  @override
+  Stream<List<ClassModel>> watchStudentClasses(String studentId) =>
+      Stream.value(const [demoClass]);
+
+  @override
+  Future<ClassModel> createClass({
+    required String lecturerId,
+    required String namaMataKuliah,
+    required String labelKelas,
+    required String semester,
+    String deskripsi = '',
+  }) async => demoClass;
+
+  @override
+  Future<JoinClassResult> joinClass({
+    required UserModel student,
+    required String code,
+  }) async => JoinClassResult.joined;
+
+  @override
+  Future<void> setMemberActive({
+    required String lecturerId,
+    required String classId,
+    required String studentId,
+    required bool active,
+  }) async {}
 }
 
 // LoginScreen reads AuthProvider, but constructing AuthService contacts Firebase.
@@ -186,10 +297,10 @@ Future<void> loadCaptureFonts() async {
 void main() {
   final captures = <(String, String)>[
     ('01-login', 'PresensiIN'),
-    ('02-lecturer-dashboard', 'Buat Sesi Baru'),
-    ('03-session-form', 'Judul Sesi'),
+    ('02-lecturer-dashboard', 'Kelola kelas dan kehadiran dari satu tempat.'),
+    ('03-session-form', 'Mata kuliah'),
     ('04-active-detail-code', 'AB3X7K'),
-    ('05-attendance-roster-status', 'Koreksi Status — Alya Putri'),
+    ('05-attendance-roster-status', 'Kehadiran • Pertemuan 5'),
     ('06-student-dashboard', 'Aktivitas terakhir'),
     ('07-code-entry', 'Masukkan kode sesi'),
     ('08-history', 'Riwayat Kehadiran'),
@@ -206,7 +317,11 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
       final service = CaptureSessionService();
-      final dosen = DosenProvider(service, lecturer);
+      final lecturerClass = LecturerClassProvider(
+        CaptureClassRepository(),
+        lecturer,
+      );
+      final lecturerSession = LecturerSessionProvider(service, lecturer);
       final mahasiswa = MahasiswaProvider(service, student);
       final auth = CaptureAuthProvider();
       final key = GlobalKey();
@@ -219,20 +334,38 @@ void main() {
             child: const LoginScreen(),
           );
         case '02-lecturer-dashboard':
-          child = ChangeNotifierProvider<DosenProvider>.value(
-            value: dosen,
-            child: const DashboardDosenScreen(user: lecturer),
+          child = MultiProvider(
+            providers: [
+              ChangeNotifierProvider<LecturerClassProvider>.value(
+                value: lecturerClass,
+              ),
+              ChangeNotifierProvider<LecturerSessionProvider>.value(
+                value: lecturerSession,
+              ),
+              ChangeNotifierProvider<AuthProvider>.value(value: auth),
+            ],
+            child: const LecturerDashboardScreen(user: lecturer),
           );
         case '03-session-form':
-          child = ChangeNotifierProvider<DosenProvider>.value(
-            value: dosen,
-            child: const BuatSesiScreen(),
+          child = ChangeNotifierProvider<LecturerClassProvider>.value(
+            value: lecturerClass,
+            child: const CreateClassScreen(),
           );
         case '04-active-detail-code':
         case '05-attendance-roster-status':
-          child = ChangeNotifierProvider<DosenProvider>.value(
-            value: dosen,
-            child: const DetailSesiDosenScreen(sessionId: 'demo-sesi-1'),
+          child = MultiProvider(
+            providers: [
+              ChangeNotifierProvider<LecturerClassProvider>.value(
+                value: lecturerClass,
+              ),
+              ChangeNotifierProvider<LecturerSessionProvider>.value(
+                value: lecturerSession,
+              ),
+            ],
+            child: const LecturerClassDetailScreen(
+              classModel: demoClass,
+              initialTab: 1,
+            ),
           );
         case '06-student-dashboard':
         case '07-code-entry':
@@ -247,9 +380,19 @@ void main() {
             child: const RiwayatScreen(user: student),
           );
         default:
-          child = ChangeNotifierProvider<DosenProvider>.value(
-            value: dosen,
-            child: const DetailSesiDosenScreen(sessionId: 'demo-sesi-2'),
+          child = MultiProvider(
+            providers: [
+              ChangeNotifierProvider<LecturerClassProvider>.value(
+                value: lecturerClass,
+              ),
+              ChangeNotifierProvider<LecturerSessionProvider>.value(
+                value: lecturerSession,
+              ),
+            ],
+            child: const LecturerClassDetailScreen(
+              classModel: demoClass,
+              initialTab: 1,
+            ),
           );
       }
 
@@ -271,7 +414,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 150));
       if (name == '05-attendance-roster-status') {
-        await tester.tap(find.byTooltip('Koreksi Status').first);
+        await tester.tap(find.text('Kelola Kehadiran').first);
         await tester.pumpAndSettle();
       } else if (name == '07-code-entry') {
         await tester.tap(find.text('Masukkan kode'));

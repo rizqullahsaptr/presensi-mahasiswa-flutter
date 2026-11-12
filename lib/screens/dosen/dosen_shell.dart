@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
+import '../../providers/class_provider.dart';
 import '../../providers/session_provider.dart';
+import '../../services/class_service.dart';
 import '../../services/session_service.dart';
-import '../../theme/app_tokens.dart';
 import '../../widgets/floating_nav_bar.dart';
-import 'dashboard_dosen_screen.dart';
-import 'daftar_sesi_screen.dart';
+import 'class_list_screen.dart';
+import 'lecturer_dashboard_screen.dart';
 
 /// Shell dosen: Beranda | Kelas | Rekap.
 class DosenShell extends StatefulWidget {
@@ -23,14 +24,21 @@ class _DosenShellState extends State<DosenShell> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => DosenProvider(SessionService(), widget.user),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => LecturerClassProvider(ClassService(), widget.user),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => LecturerSessionProvider(SessionService(), widget.user),
+        ),
+      ],
       child: Builder(
         builder: (context) {
           final screens = [
-            DashboardDosenScreen(user: widget.user),
-            DafSesiScreen(user: widget.user),
-            const _PendingRecapScreen(),
+            LecturerDashboardScreen(user: widget.user),
+            const LecturerClassListScreen(),
+            const LecturerClassListScreen(recapOnly: true),
           ];
 
           return Scaffold(
@@ -58,18 +66,4 @@ class _DosenShellState extends State<DosenShell> {
       ),
     );
   }
-}
-
-class _PendingRecapScreen extends StatelessWidget {
-  const _PendingRecapScreen();
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Rekap')),
-    body: const Center(
-      child: Text(
-        'Rekap kelas sedang disiapkan.',
-        style: TextStyle(color: AppColors.textMuted),
-      ),
-    ),
-  );
 }

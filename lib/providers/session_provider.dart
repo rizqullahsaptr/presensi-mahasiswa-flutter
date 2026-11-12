@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../models/session_model.dart';
 import '../models/attendance_model.dart';
+import '../models/attendance_summary.dart';
+import '../models/session_participant_model.dart';
 import '../services/session_repository.dart';
 import '../services/session_service.dart';
 
@@ -273,6 +275,40 @@ class LecturerSessionProvider extends ChangeNotifier {
 
   SessionActionState get actionState => _actionState;
   String? get errorMessage => _errorMessage;
+
+  Stream<List<SessionModel>> watchClassSessions(String classId) =>
+      _repository.watchClassSessions(classId);
+
+  Stream<List<SessionModel>> watchLegacySessions() =>
+      _repository.watchLegacySessions(user.uid);
+
+  Stream<List<SessionParticipantModel>> watchParticipants(String sessionId) =>
+      _repository.watchParticipants(sessionId);
+
+  Stream<List<AttendanceEntry>> watchSessionAttendance(String sessionId) =>
+      _repository.watchSessionAttendance(sessionId);
+
+  Future<AttendanceSummary> getClassSummary(String classId) =>
+      _repository.getClassSummary(classId);
+
+  Future<bool> correctAttendance({
+    required String sessionId,
+    required String studentId,
+    required String status,
+  }) async {
+    try {
+      await _repository.correctAttendance(
+        lecturerId: user.uid,
+        sessionId: sessionId,
+        studentId: studentId,
+        status: status,
+      );
+      return true;
+    } catch (_) {
+      _recoverableError('Koreksi kehadiran gagal. Coba lagi.');
+      return false;
+    }
+  }
 
   Future<SessionModel?> createClassSession({
     required String classId,

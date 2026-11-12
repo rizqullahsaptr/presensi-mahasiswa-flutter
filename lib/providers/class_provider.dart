@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/class_model.dart';
+import '../models/class_member_model.dart';
 import '../models/user_model.dart';
 import '../services/class_repository.dart';
 import '../utils/code_generator.dart';
@@ -42,6 +43,29 @@ class LecturerClassProvider extends ChangeNotifier {
   ClassStreamState get streamState => _streamState;
   ClassOperationState get operationState => _operationState;
   String? get errorMessage => _errorMessage;
+
+  Stream<List<ClassMemberModel>> watchMembers(String classId) =>
+      _repository.watchMembers(classId);
+
+  Future<bool> setMemberActive({
+    required String classId,
+    required String studentId,
+    required bool active,
+  }) async {
+    try {
+      await _repository.setMemberActive(
+        lecturerId: user.uid,
+        classId: classId,
+        studentId: studentId,
+        active: active,
+      );
+      return true;
+    } catch (_) {
+      _errorMessage = 'Status peserta gagal diperbarui.';
+      notifyListeners();
+      return false;
+    }
+  }
 
   Future<ClassModel?> createClass({
     required String namaMataKuliah,
