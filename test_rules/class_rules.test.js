@@ -249,4 +249,31 @@ describe('Class, membership, and class-session rules', () => {
     const other = testEnv.authenticatedContext('dosen2').database();
     await assertFails(other.ref('attendance/sesi1/mhs1').update({ status: 'Sakit' }));
   });
+
+  it('14. first join writes membership and own class index atomically', async () => {
+    await seedClass();
+    const student = testEnv.authenticatedContext('mhs1').database();
+    await assertSucceeds(student.ref().update({
+      'classMembers/kelas1/mhs1': {
+        nama: 'Mahasiswa Satu', identitas: 'M001', joinedAt: 1200,
+        status: 'aktif', joinCode: 'ABC123',
+      },
+      'users/mhs1/classIds/kelas1': true,
+    }));
+  });
+
+  it('15. owner can claim a unique join code before creating its class', async () => {
+    const owner = testEnv.authenticatedContext('dosen1').database();
+    await assertSucceeds(owner.ref('classJoinCodes/NEW123').set({
+      classId: 'kelas2', lecturerId: 'dosen1',
+    }));
+    await assertSucceeds(owner.ref('classes/kelas2').set({
+      ...classData, joinCode: 'NEW123',
+    }));
+
+    const other = testEnv.authenticatedContext('dosen2').database();
+    await assertFails(other.ref('classJoinCodes/NEW123').set({
+      classId: 'kelas-lain', lecturerId: 'dosen2',
+    }));
+  });
 });

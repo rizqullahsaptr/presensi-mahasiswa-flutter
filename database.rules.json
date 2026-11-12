@@ -23,7 +23,7 @@
         "classIds": {
           ".read": "auth != null && auth.uid === $uid",
           "$classId": {
-            ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('role').val() === 'mahasiswa' && newData.val() === true && root.child('classMembers').child($classId).child($uid).child('status').val() === 'aktif'",
+            ".write": "auth != null && auth.uid === $uid && root.child('users').child(auth.uid).child('role').val() === 'mahasiswa' && newData.val() === true && root.child('classes').child($classId).child('status').val() === 'aktif'",
             ".validate": "newData.val() === true"
           }
         },
@@ -55,7 +55,7 @@
     "classJoinCodes": {
       "$code": {
         ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() === 'mahasiswa' || root.child('users').child(auth.uid).child('role').val() === 'dosen')",
-        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'dosen' && ((!data.exists() && newData.child('lecturerId').val() === auth.uid && root.child('classes').child(newData.child('classId').val()).child('lecturerId').val() === auth.uid) || (data.exists() && data.child('lecturerId').val() === auth.uid && (!newData.exists() || (newData.child('lecturerId').val() === auth.uid && newData.child('classId').val() === data.child('classId').val()))))",
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'dosen' && ((!data.exists() && newData.child('lecturerId').val() === auth.uid) || (data.exists() && data.child('lecturerId').val() === auth.uid && (!newData.exists() || (newData.child('lecturerId').val() === auth.uid && newData.child('classId').val() === data.child('classId').val()))))",
         ".validate": "!newData.exists() || (newData.hasChildren(['classId', 'lecturerId']) && newData.child('classId').isString() && newData.child('lecturerId').isString())"
       }
     },
