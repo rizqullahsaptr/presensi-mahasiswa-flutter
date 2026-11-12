@@ -1,52 +1,121 @@
-# Presensi Mahasiswa
+# PresensiIN
 
-Aplikasi Flutter untuk presensi mahasiswa dengan Firebase Authentication dan Firebase Realtime Database. Proyek tugas **Mobile Programming H, Kelompok 2**, Teknik Informatika, UIN Maulana Malik Ibrahim Malang.
+PresensiIN adalah aplikasi Android berbasis Flutter dan Firebase untuk mengelola presensi per kelas. Proyek ini dikembangkan sebagai Proyek Akhir Mobile Programming kelas H, Kelompok 2, Teknik Informatika UIN Maulana Malik Ibrahim Malang, sekaligus kandidat portofolio.
 
 ## Tim
 
-- Dosen pengampu: SUPRIYONO, M.Kom
+- Dosen pengampu: Supriyono, M.Kom.
 - Muhammad Rizqullah Saputra — 240605110102
 - Abdul Rochim — 240605110121
 - Muhammad Raihan Fitrianto — 240605110255
 
-## Status proyek
+## Status kandidat
 
-Proyek Firebase **`presensi-mahasiswa-kelompok2` sudah ada**, bukan proyek yang perlu dibuat ulang. Aplikasi Android terdaftar dengan application ID **`com.kelompok2.mobileproh.presensi_mahasiswa`** dan Realtime Database berada di **Singapore (`asia-southeast1`)**. Firebase Authentication menggunakan email/password; tiga akun demo beserta profil `users/{uid}` sudah disiapkan. Lihat [FIREBASE_SETUP.md](FIREBASE_SETUP.md) untuk rincian konfigurasi yang sudah ada dan cara verifikasi tanpa membuat ulang akun atau menerbitkan ulang aturan.
+- Source redesign tersedia pada branch `feat/presensiin-portfolio-redesign`.
+- Pemeriksaan 12 November 2026: 73/73 tes Flutter dan 56/56 tes Security Rules lulus; `flutter analyze` tidak menemukan masalah.
+- APK debug dan release berhasil dibangun. Kandidat release berada di `deliverables/PresensiIN-UAS-candidate.apk`.
+- APK kandidat berhasil dipasang dan dibuka pada AVD Android 17/API 37. Bukti runtime ada di `deliverables/runtime-smoke/`.
+- Migrasi aturan/schema kelas baru ke Firebase produksi **belum dilakukan**. Karena itu, matriks end-to-end multiakun dan uji pengguna masih berstatus belum dilakukan. Detail batas klaim ada di `docs/qa/test-results.md`.
+- Build release saat ini memakai debug signing key untuk kebutuhan demonstrasi internal, bukan distribusi Play Store.
 
-`lib/firebase_options.dart` disusun **secara manual dari `android/app/google-services.json`** setelah `flutterfire configure` tidak berhasil; jangan menyebutnya keluaran sukses FlutterFire CLI. Inisialisasi aplikasi menggunakan `DefaultFirebaseOptions.currentPlatform` untuk Android. **Verifikasi end-to-end pada perangkat/emulator Android masih tertunda**; pengujian unit/widget dan Security Rules tidak menggantikannya.
+Proyek Firebase yang sudah ada tetap digunakan; proyek, akun, dan database tidak perlu dibuat ulang. Jangan menyimpan kata sandi, token, atau berkas kredensial ke repo maupun laporan.
 
-## Fitur yang diimplementasikan
+## Alur utama
 
-- **Dosen:** masuk dengan akun yang sudah ada; membuat sesi berjudul dan berinformasi pertemuan (awalnya tertutup), membuka/menutup sesi, melihat daftar sesi serta kehadiran, dan mengoreksi status menjadi **Hadir**, **Izin**, **Sakit**, atau **Alpha**.
-- **Mahasiswa:** masuk dengan akun yang sudah ada; mencari sesi aktif memakai kode **6 karakter alfanumerik kapital**, mengirim presensi **Hadir**, serta melihat riwayat dari indeks `users/{uid}/attendanceSessionIds`.
-- Kode dibuat acak dari alfabet terbatas di `lib/utils/code_generator.dart`. **Tidak ada pemeriksaan keunikan global** sebelum sesi dibuat; jangan menganggap benturan kode mustahil. Pencarian memakai `kodePresensiAktif` yang hanya ada saat sesi aktif. Transaksi pada catatan kehadiran mencegah pengiriman ganda untuk mahasiswa/sesi yang sama.
+### Dosen
 
-## Teknologi dan struktur
+1. Membuat kelas dan membagikan kode gabung enam karakter.
+2. Mengaktifkan atau menonaktifkan peserta kelas.
+3. Membuat pertemuan di dalam kelas.
+4. Membuka satu sesi aktif per kelas dan membagikan kode presensi.
+5. Melihat snapshot peserta, progres kehadiran, serta mengoreksi status Hadir, Izin, Sakit, atau Alpha.
+6. Menutup atau membuka kembali sesi, melihat rekap agregat kelas, dan membuka arsip sesi lama dalam mode baca saja.
 
-- Flutter/Dart; state management Provider.
-- Firebase Auth untuk autentikasi, Realtime Database untuk `users`, `sessions`, dan `attendance`.
-- `lib/firebase_options.dart`: konfigurasi Android manual; `lib/main.dart`: inisialisasi Firebase.
-- `lib/models/`, `lib/services/`, `lib/providers/`: model, akses Firebase, dan state.
-- `lib/screens/auth/`, `lib/screens/dosen/`, `lib/screens/mahasiswa/`: layar sesuai peran.
-- `lib/routes/`, `lib/theme/`, `lib/utils/`: navigasi, tema, generator kode, dan validasi.
-- `database.rules.json`: rujukan Security Rules yang telah dipublikasikan; `test_rules/`: pengujian aturan dengan Database Emulator.
+### Mahasiswa
 
-## Menjalankan dan memeriksa
+1. Bergabung ke kelas menggunakan kode kelas.
+2. Memasukkan kode sesi aktif untuk mencatat kehadiran.
+3. Mendapat perlindungan terhadap presensi ganda dan akses dari luar peserta sesi.
+4. Melihat aktivitas terakhir serta riwayat yang dapat difilter berdasarkan status.
 
-Gunakan Flutter SDK yang kompatibel dengan `pubspec.yaml`, Android SDK, dan Java untuk build/pengujian aturan. Dari root proyek:
+## Arsitektur dan data
 
-```bash
+- Flutter/Dart dengan Provider untuk state management.
+- Firebase Authentication untuk identitas dan role `dosen`/`mahasiswa`.
+- Firebase Realtime Database untuk data kelas dan presensi.
+- Lapisan domain: `lib/models/`.
+- Kontrak dan implementasi data: `lib/services/`.
+- State aplikasi: `lib/providers/`.
+- UI berbasis peran: `lib/screens/dosen/` dan `lib/screens/mahasiswa/`.
+- Design system navy: `lib/theme/` dan `lib/widgets/`.
+
+Path database utama:
+
+- `users/{uid}`
+- `classes/{classId}` dan `classJoinCodes/{code}`
+- `classMembers/{classId}/{studentId}`
+- `sessions/{sessionId}` dan `activeSessionCodes/{code}`
+- `sessionParticipants/{sessionId}/{studentId}`
+- `attendance/{sessionId}/{studentId}`
+
+Snapshot `sessionParticipants` membekukan peserta yang berhak pada saat sesi dibuka. Mahasiswa yang bergabung setelah itu baru masuk pada sesi berikutnya. Data sesi lama tanpa `classId` tetap dapat dilihat dosen sebagai arsip, tetapi tidak dapat dimutasi melalui alur baru.
+
+## Menjalankan proyek
+
+Prasyarat: Flutter 3.47.1/Dart 3.13.1 atau versi kompatibel, Android SDK, Java, Node.js, dan konfigurasi Firebase Android yang sah.
+
+```powershell
 flutter pub get
+flutter run
+```
+
+Konfigurasi `lib/firebase_options.dart` berasal dari konfigurasi Android proyek yang sudah ada. Tinjau `FIREBASE_SETUP.md` sebelum mengubah backend. File `database.rules.json` pada branch ini telah diuji lokal, tetapi penerbitannya ke Firebase produksi harus dilakukan terpisah setelah backup dan persetujuan pemilik proyek.
+
+## Pengujian
+
+```powershell
+dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
-```
 
-Untuk suite Security Rules lokal (memerlukan Node.js, Java, dependensi `test_rules/`, dan `firebase-database-emulator.jar` yang digunakan runner):
-
-```bash
-cd test_rules
-npm install
+$env:PATH="C:\Program Files\Android\Android Studio\jbr\bin;$env:PATH"
+Push-Location test_rules
 npm test
+Pop-Location
 ```
 
-Perintah di atas menjalankan pemeriksaan lokal; **bukan bukti bahwa alur login/presensi telah diuji pada Android**. Pengujian Android yang masih perlu dilakukan: jalankan aplikasi pada perangkat/emulator, masuk dengan akun demo yang sudah dibuat, buat lalu buka sesi sebagai dosen, cari kode sebagai mahasiswa, catat kehadiran, cek riwayat/koreksi, dan tutup sesi. Detail langkah dan batasannya ada di [FIREBASE_SETUP.md](FIREBASE_SETUP.md). Jangan mencantumkan kata sandi atau berkas kredensial dalam laporan.
+Tes Flutter mencakup domain, provider, navigasi, widget, feedback validasi, dan render UI. Tes Security Rules menggunakan Firebase Database Emulator lokal; tidak menulis ke database produksi. Screenshot pada `deliverables/screenshots/` dibuat oleh widget test dengan fixture sintetis yang dideklarasikan di `test/ui_capture_test.dart`, bukan hasil pengguna atau Firebase produksi.
+
+## Build Android
+
+```powershell
+flutter build apk --debug
+flutter build apk --release
+```
+
+Pada komputer pengembangan ini, Application Control memblokir `gen_snapshot.exe` dari SDK di AppData. Build release berhasil memakai SDK Flutter 3.47.1 kedua yang sudah tersedia di `Documents/Codex/SDKs/flutter`, tanpa menonaktifkan kebijakan keamanan Windows.
+
+SHA-256 kandidat release:
+
+`0B1F63D0F971490E135879307104E0B9D622ACFA788072229B2F0614997A46CA`
+
+## Bukti dan dokumentasi
+
+- Skenario: `docs/qa/test-scenarios.md`
+- Hasil aktual: `docs/qa/test-results.md`
+- Masalah dan perbaikan: `docs/qa/known-issues-and-fixes.md`
+- Template uji pengguna: `docs/qa/user-test-template.md`
+- Naskah demonstrasi: `docs/release/DEMO_SCRIPT.md`
+- Referensi UI yang disetujui: `docs/assets/presensiin-ui-approved-2026-11-12.png`
+
+## Batasan
+
+- Belum ada deploy aturan/schema kelas baru ke Firebase produksi pada sesi pengembangan ini.
+- Belum ada pengujian end-to-end dengan satu akun dosen dan dua akun mahasiswa terhadap backend baru.
+- Belum ada uji pengguna manusia untuk versi redesign.
+- Belum ada release signing key produksi.
+- QR, GPS, biometrik, admin, ekspor, dan analitik lanjutan tidak termasuk scope.
+
+## Penggunaan AI dan sumber eksternal
+
+AI digunakan untuk membantu analisis kebutuhan, penyusunan kode, pengujian, dokumentasi, dan iterasi UI. Flutter, Firebase, Provider, serta pustaka open-source lain digunakan sesuai dependensi proyek. Seluruh bantuan harus diungkapkan secara transparan; anggota tim tetap bertanggung jawab memahami, memverifikasi, dan menjelaskan implementasi saat presentasi.
