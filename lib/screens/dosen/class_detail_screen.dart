@@ -10,6 +10,7 @@ import '../../providers/session_provider.dart';
 import '../../services/session_repository.dart';
 import '../../theme/app_tokens.dart';
 import '../../widgets/soft_card.dart';
+import '../../widgets/session_week_picker.dart';
 import 'class_recap_screen.dart';
 
 class LecturerClassDetailScreen extends StatelessWidget {
@@ -254,16 +255,30 @@ class _ParticipantsTabState extends State<_ParticipantsTab> {
   }
 }
 
-class _MeetingsTab extends StatelessWidget {
+class _MeetingsTab extends StatefulWidget {
   const _MeetingsTab({required this.classModel});
 
   final ClassModel classModel;
 
   @override
+  State<_MeetingsTab> createState() => _MeetingsTabState();
+}
+
+class _MeetingsTabState extends State<_MeetingsTab> {
+  DateTime? _selectedDate;
+  late Stream<List<SessionModel>> _sessions;
+  @override
+  void initState() {
+    super.initState();
+    _sessions = context.read<LecturerSessionProvider>().watchClassSessions(
+      widget.classModel.classId,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final provider = context.read<LecturerSessionProvider>();
     return StreamBuilder<List<SessionModel>>(
-      stream: provider.watchClassSessions(classModel.classId),
+      stream: _sessions,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -272,27 +287,61 @@ class _MeetingsTab extends StatelessWidget {
           return const Center(child: Text('Pertemuan gagal dimuat.'));
         }
         final sessions = snapshot.data ?? const <SessionModel>[];
+        final filtered = _selectedDate == null
+            ? sessions
+            : sessions
+                  .where(
+                    (session) => DateUtils.isSameDay(
+                      DateTime.fromMillisecondsSinceEpoch(session.waktuDibuat),
+                      _selectedDate,
+                    ),
+                  )
+                  .toList();
         return ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
-            ElevatedButton.icon(
-              onPressed: () => _showCreateMeeting(context, classModel),
-              icon: const Icon(Icons.add),
-              label: const Text('Buat Pertemuan'),
+            SessionWeekPicker(
+              anchor: sessions.isEmpty
+                  ? DateTime.now()
+                  : DateTime.fromMillisecondsSinceEpoch(
+                      sessions.first.waktuDibuat,
+                    ),
+              selected: _selectedDate,
+              onChanged: (date) => setState(() => _selectedDate = date),
             ),
             const SizedBox(height: 16),
-            if (sessions.isEmpty)
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Pertemuan',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () =>
+                      _showCreateMeeting(context, widget.classModel),
+                  icon: const Icon(Icons.add, size: 17),
+                  label: const Text(
+                    'Buat Pertemuan',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (filtered.isEmpty)
               const Padding(
                 padding: EdgeInsets.only(top: 48),
                 child: Center(
                   child: Text(
-                    'Belum ada pertemuan.',
+                    'Belum ada pertemuan pada tanggal ini.',
                     style: TextStyle(color: AppColors.textMuted),
                   ),
                 ),
               )
             else
-              ...sessions.map(
+              ...filtered.map(
                 (session) => Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _MeetingCard(session: session),
@@ -320,6 +369,7 @@ class _MeetingCard extends StatelessWidget {
         final hadir = entries.where((item) => item.status == 'Hadir').length;
         final fraction = entries.isEmpty ? 0.0 : hadir / entries.length;
         return SoftCard(
+          padding: const EdgeInsets.all(22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -333,17 +383,18 @@ class _MeetingCard extends StatelessWidget {
                         Text(
                           'Pertemuan ${session.nomorPertemuan ?? '-'}',
                           style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
+                            color: AppColors.text,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           session.judulSesi,
                           style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
+                            color: AppColors.navyAccent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                         if (session.informasiPertemuan.isNotEmpty)
@@ -357,7 +408,18 @@ class _MeetingCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  _StatusPill(active: session.isAktif),
+                  SoftCard(
+                    padding: EdgeInsets.zero,
+                    child: IconButton(
+                      tooltip: 'Kelola Kehadiran',
+                      onPressed: () => _showRoster(context, session),
+                      icon: const Icon(
+                        Icons.arrow_outward,
+                        size: 18,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               if (session.isAktif) ...[
@@ -384,10 +446,7 @@ class _MeetingCard extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Text(
-                    'Kehadiran',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 11),
-                  ),
+                  _StatusPill(active: session.isAktif),
                   const Spacer(),
                   Text(
                     '$hadir / ${entries.length} hadir',
@@ -403,7 +462,7 @@ class _MeetingCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.pill),
                 child: SizedBox(
-                  height: 8,
+                  height: 12,
                   child: Stack(
                     children: [
                       const ColoredBox(
@@ -430,24 +489,26 @@ class _MeetingCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _showRoster(context, session),
-                      child: const Text('Kelola Kehadiran'),
+              Align(
+                alignment: Alignment.centerRight,
+                child: SoftCard(
+                  padding: EdgeInsets.zero,
+                  child: TextButton.icon(
+                    onPressed: () => session.isAktif
+                        ? _close(context, provider)
+                        : _open(context, provider),
+                    icon: Icon(
+                      session.isAktif
+                          ? Icons.stop_circle_outlined
+                          : Icons.play_arrow_rounded,
+                      size: 16,
+                    ),
+                    label: Text(
+                      session.isAktif ? 'Tutup Sesi' : 'Buka Sesi',
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => session.isAktif
-                          ? _close(context, provider)
-                          : _open(context, provider),
-                      child: Text(session.isAktif ? 'Tutup Sesi' : 'Buka Sesi'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -504,13 +565,24 @@ class _StatusPill extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadii.pill),
       border: Border.all(color: AppColors.border),
     ),
-    child: Text(
-      active ? 'Sesi aktif' : 'Ditutup',
-      style: TextStyle(
-        color: active ? AppColors.navyAccent : AppColors.textMuted,
-        fontSize: 10,
-        fontWeight: FontWeight.w700,
-      ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          active ? Icons.sensors : Icons.lock_outline,
+          size: 13,
+          color: AppColors.navyAccent,
+        ),
+        const SizedBox(width: 5),
+        Text(
+          active ? 'Sesi aktif' : 'Ditutup',
+          style: TextStyle(
+            color: active ? AppColors.navyAccent : AppColors.textMuted,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     ),
   );
 }

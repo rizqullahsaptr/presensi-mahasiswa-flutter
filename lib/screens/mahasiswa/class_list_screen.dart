@@ -35,7 +35,10 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
       appBar: AppBar(
         centerTitle: false,
         titleSpacing: 24,
-        title: const Text('Kelas Saya'),
+        title: const Text(
+          'Kelas Saya',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+        ),
         actions: [
           TextButton.icon(
             style: TextButton.styleFrom(
@@ -47,7 +50,7 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Gabung'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 24),
         ],
       ),
       body: AsyncStateView(
@@ -61,9 +64,9 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
         emptyMessage:
             'Belum ada kelas. Gunakan kode dari dosen untuk bergabung.',
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
           itemCount: classes.classes.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          separatorBuilder: (_, _) => const SizedBox(height: 20),
           itemBuilder: (context, index) {
             final item = classes.classes[index];
             final summary = _summary(item.classId, sessions.history);
@@ -71,6 +74,7 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                 ? 0.0
                 : summary.attendanceRate / 100;
             return SoftCard(
+              padding: const EdgeInsets.all(22),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -85,13 +89,19 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                       Expanded(
                         child: Text(
                           item.namaMataKuliah,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
-                      const Icon(
-                        Icons.arrow_outward,
-                        size: 18,
-                        color: AppColors.navy,
+                      const SoftCard(
+                        padding: EdgeInsets.all(9),
+                        child: Icon(
+                          Icons.arrow_outward,
+                          size: 17,
+                          color: AppColors.navy,
+                        ),
                       ),
                     ],
                   ),
@@ -103,7 +113,7 @@ class _StudentClassListScreenState extends State<StudentClassListScreen> {
                       color: AppColors.textMuted,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 24),
                   Text(
                     summary.total == 0
                         ? 'Belum ada riwayat pertemuan'

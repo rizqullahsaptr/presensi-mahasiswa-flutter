@@ -24,6 +24,7 @@ import 'package:presensi_mahasiswa/screens/mahasiswa/dashboard_mahasiswa_screen.
 import 'package:presensi_mahasiswa/screens/mahasiswa/riwayat_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/join_class_sheet.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/class_detail_screen.dart';
+import 'package:presensi_mahasiswa/screens/mahasiswa/class_list_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/detail_sesi_mahasiswa_screen.dart';
 import 'package:presensi_mahasiswa/services/class_repository.dart';
 import 'package:presensi_mahasiswa/services/session_service.dart';
@@ -201,6 +202,18 @@ class CaptureSessionService extends SessionService {
     required String kodeInput,
     required String studentId,
   }) async => 'berhasil';
+
+  @override
+  Future<List<Map<String, dynamic>>> getStudentHistory(
+    String studentId,
+  ) async => (await getRiwayatMahasiswa(studentId))
+      .map(
+        (item) => {
+          ...item,
+          'displayStatus': (item['attendance'] as AttendanceModel).status,
+        },
+      )
+      .toList();
 }
 
 class CaptureClassRepository implements ClassRepository {
@@ -315,6 +328,7 @@ void main() {
     ('13-student-session', 'Presensi Sekarang'),
     ('14-attendance-success', 'Presensi Berhasil!'),
     ('15-code-error', 'Kode Tidak Ditemukan'),
+    ('16-student-classes', '1 dari 2 hadir'),
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
@@ -405,6 +419,19 @@ void main() {
               ),
             ),
           );
+        case '16-student-classes':
+          child = MultiProvider(
+            providers: [
+              ChangeNotifierProvider(
+                create: (_) =>
+                    StudentClassProvider(CaptureClassRepository(), student),
+              ),
+              ChangeNotifierProvider(
+                create: (_) => StudentSessionProvider(service, student),
+              ),
+            ],
+            child: const StudentClassListScreen(),
+          );
         case '12-class-detail':
           child = const StudentClassDetailScreen(classModel: demoClass);
         case '13-student-session':
@@ -478,7 +505,7 @@ void main() {
         await tester.tap(find.text('Presensi Sekarang'));
         await tester.pumpAndSettle();
       } else if (name == '05-attendance-roster-status') {
-        await tester.tap(find.text('Kelola Kehadiran').first);
+        await tester.tap(find.byTooltip('Kelola Kehadiran').first);
         await tester.pumpAndSettle();
       } else if (name == '15-code-error') {
         await tester.tap(find.text('Masukkan kode'));
