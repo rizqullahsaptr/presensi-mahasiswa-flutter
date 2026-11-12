@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
+import '../../models/session_model.dart';
+import '../../models/attendance_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/app_tokens.dart';
 import '../../utils/validators.dart';
 import '../../widgets/initials_avatar.dart';
+import '../../widgets/attendance_code_control.dart';
+import '../../widgets/recent_activity_card.dart';
+import '../../widgets/soft_card.dart';
 import 'detail_sesi_mahasiswa_screen.dart';
 
 class DashboardMahasiswaScreen extends StatefulWidget {
@@ -31,6 +37,14 @@ class DashboardMahasiswaScreen extends StatefulWidget {
 class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
   final _kodeCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<MahasiswaProvider>().muatRiwayat();
+    });
+  }
 
   @override
   void dispose() {
@@ -92,6 +106,67 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
     if (confirmed == true && mounted) {
       await context.read<AuthProvider>().logout();
     }
+  }
+
+  Future<void> _showCodeSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+        ),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Masukkan kode sesi',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Gunakan 6 karakter yang dibagikan dosen.',
+                style: TextStyle(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _kodeCtrl,
+                autofocus: true,
+                maxLength: 6,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.done,
+                decoration: const InputDecoration(
+                  labelText: 'Kode presensi',
+                  hintText: 'AB3X7K',
+                  counterText: '',
+                ),
+                validator: Validators.kodePresensi,
+              ),
+              const SizedBox(height: 14),
+              ElevatedButton(
+                onPressed: () {
+                  if (!_formKey.currentState!.validate()) return;
+                  Navigator.pop(sheetContext);
+                  _cariSesi();
+                },
+                child: const Text('Lanjutkan'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _showStatusDialog(PresensiStatus status, String? judulSesi) {
@@ -170,6 +245,9 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
   Widget build(BuildContext context) {
     final provider = context.watch<MahasiswaProvider>();
     final isLoading = provider.presensiStatus == PresensiStatus.loading;
+    final recent = provider.riwayat.isEmpty ? null : provider.riwayat.first;
+    final recentSession = recent?['session'] as SessionModel?;
+    final recentAttendance = recent?['attendance'] as AttendanceModel?;
 
     return Scaffold(
       backgroundColor: AppTheme.background,
@@ -193,141 +271,114 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Info mahasiswa
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: AppTheme.primary.withValues(
-                          alpha: 0.1,
-                        ),
-                        child: const Icon(
-                          Icons.person_outline,
-                          color: AppTheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.user.nama,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            Text(
-                              widget.user.identitas,
-                              style: const TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              Text(
+                'Hai, ${widget.user.nama.split(' ').first}',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
-              const SizedBox(height: 20),
-
-              // Pintasan menuju Riwayat Kehadiran — selalu terlihat pada
-              // beranda. Dua responden uji kegunaan tidak menemukan menu
-              // Riwayat sendiri pada bilah navigasi bawah.
-              Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFE3F2FD),
-                    child: Icon(Icons.history, color: AppTheme.primary),
-                  ),
-                  title: const Text(
-                    'Riwayat Kehadiran',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Lihat catatan presensi kamu pada sesi sebelumnya.',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: widget.onBukaRiwayat,
-                ),
-              ),
-              const SizedBox(height: 20),
-
+              const SizedBox(height: 3),
               const Text(
-                'Masukkan Kode Presensi',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
+                'Siap untuk kuliah hari ini?',
+                style: TextStyle(color: AppColors.textMuted),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Kode terdiri dari 6 karakter huruf atau angka. Minta kode dari '
-                'dosen pengampu kelas, lalu tekan Cari Sesi.',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+              const SizedBox(height: 18),
+              SoftCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 18,
+                      backgroundColor: AppColors.powderBlue,
+                      child: Icon(
+                        Icons.layers_outlined,
+                        size: 18,
+                        color: AppColors.navy,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Kelas aktif',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+                          Text(
+                            recentSession?.judulSesi ?? 'Belum ada sesi aktif',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.arrow_forward,
+                      size: 18,
+                      color: AppColors.navy,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-
-              Form(
-                key: _formKey,
-                // Pesan validasi mengikuti isi kolom terbaru, sehingga
-                // peringatan tidak tertinggal pada kolom yang sudah diisi.
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: TextFormField(
-                  controller: _kodeCtrl,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => _cariSesi(),
-                  style: const TextStyle(
-                    letterSpacing: 4,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  decoration: const InputDecoration(
-                    labelText: 'Kode Presensi',
-                    hintText: 'AB3X7K',
-                    helperText: '6 karakter, contoh: AB3X7K',
-                    hintStyle: TextStyle(
-                      letterSpacing: 2,
-                      color: AppTheme.textSecondary,
-                      fontWeight: FontWeight.normal,
-                      fontSize: 16,
+              Center(
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    AttendanceCodeControl(
+                      onTap: isLoading ? null : _showCodeSheet,
                     ),
-                    prefixIcon: Icon(Icons.key_outlined),
-                  ),
-                  validator: Validators.kodePresensi,
+                    if (isLoading)
+                      const Positioned(
+                        bottom: 18,
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: isLoading ? null : _cariSesi,
-                child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : const Text('Cari Sesi'),
+              const Text(
+                'Aktivitas terakhir',
+                style: TextStyle(fontWeight: FontWeight.w800),
               ),
+              const SizedBox(height: 10),
+              if (provider.loadingRiwayat)
+                const Center(child: CircularProgressIndicator(strokeWidth: 2))
+              else if (provider.riwayatError)
+                SoftCard(
+                  onTap: provider.muatRiwayat,
+                  child: const Text(
+                    'Riwayat gagal dimuat. Ketuk untuk mencoba lagi.',
+                  ),
+                )
+              else if (recentSession != null && recentAttendance != null)
+                RecentActivityCard(
+                  title: recentSession.judulSesi,
+                  subtitle: recentSession.nomorPertemuan == null
+                      ? 'Sesi lama'
+                      : 'Pertemuan ${recentSession.nomorPertemuan}',
+                  status: recentAttendance.status,
+                  onTap: widget.onBukaRiwayat,
+                )
+              else
+                SoftCard(
+                  onTap: widget.onBukaRiwayat,
+                  child: const Text('Belum ada aktivitas presensi.'),
+                ),
             ],
           ),
         ),

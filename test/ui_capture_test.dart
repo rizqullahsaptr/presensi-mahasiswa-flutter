@@ -190,8 +190,8 @@ void main() {
     ('03-session-form', 'Judul Sesi'),
     ('04-active-detail-code', 'AB3X7K'),
     ('05-attendance-roster-status', 'Koreksi Status — Alya Putri'),
-    ('06-student-dashboard', 'Masukkan Kode Presensi'),
-    ('07-code-entry', 'Cari Sesi'),
+    ('06-student-dashboard', 'Aktivitas terakhir'),
+    ('07-code-entry', 'Masukkan kode sesi'),
     ('08-history', 'Riwayat Kehadiran'),
     ('09-closed-detail', 'Ditutup'),
     ('10-validation', 'Kode presensi tidak boleh kosong'),
@@ -274,10 +274,14 @@ void main() {
         await tester.tap(find.byTooltip('Koreksi Status').first);
         await tester.pumpAndSettle();
       } else if (name == '07-code-entry') {
+        await tester.tap(find.text('Masukkan kode'));
+        await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextFormField), 'AB3X7K');
         await tester.pump();
       } else if (name == '10-validation') {
-        await tester.tap(find.text('Cari Sesi'));
+        await tester.tap(find.text('Masukkan kode'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lanjutkan'));
         await tester.pumpAndSettle();
       }
       expect(find.text(visibleText), findsWidgets);

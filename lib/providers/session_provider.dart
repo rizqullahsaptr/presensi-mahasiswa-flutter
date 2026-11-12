@@ -380,9 +380,15 @@ class StudentSessionProvider extends ChangeNotifier {
 
   AttendanceFlowState _attendanceState = AttendanceFlowState.idle;
   String? _errorMessage;
+  List<Map<String, dynamic>> _history = const [];
+  bool _historyLoading = false;
+  bool _historyError = false;
 
   AttendanceFlowState get attendanceState => _attendanceState;
   String? get errorMessage => _errorMessage;
+  List<Map<String, dynamic>> get history => List.unmodifiable(_history);
+  bool get historyLoading => _historyLoading;
+  bool get historyError => _historyError;
 
   Future<AttendanceWriteResult?> submitAttendance(String code) async {
     _attendanceState = AttendanceFlowState.loading;
@@ -415,6 +421,21 @@ class StudentSessionProvider extends ChangeNotifier {
   void resetAttendanceState() {
     _attendanceState = AttendanceFlowState.idle;
     _errorMessage = null;
+    notifyListeners();
+  }
+
+  Future<void> loadHistory() async {
+    _historyLoading = true;
+    _historyError = false;
+    notifyListeners();
+    try {
+      _history = await _repository
+          .getStudentHistory(user.uid)
+          .timeout(operationTimeout);
+    } catch (_) {
+      _historyError = true;
+    }
+    _historyLoading = false;
     notifyListeners();
   }
 }

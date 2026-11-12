@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/user_model.dart';
+import '../../providers/class_provider.dart';
 import '../../providers/session_provider.dart';
+import '../../services/class_service.dart';
 import '../../services/session_service.dart';
-import '../../theme/app_tokens.dart';
 import '../../widgets/floating_nav_bar.dart';
+import 'class_list_screen.dart';
 import 'dashboard_mahasiswa_screen.dart';
 import 'riwayat_screen.dart';
 
@@ -23,8 +25,18 @@ class _MahasiswaShellState extends State<MahasiswaShell> {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => MahasiswaProvider(SessionService(), widget.user),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => MahasiswaProvider(SessionService(), widget.user),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => StudentClassProvider(ClassService(), widget.user),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => StudentSessionProvider(SessionService(), widget.user),
+        ),
+      ],
       child: Builder(
         builder: (context) {
           final screens = [
@@ -37,10 +49,7 @@ class _MahasiswaShellState extends State<MahasiswaShell> {
                 context.read<MahasiswaProvider>().muatRiwayat();
               },
             ),
-            const _PendingClassScreen(
-              title: 'Kelas Saya',
-              message: 'Daftar kelas sedang disiapkan.',
-            ),
+            const StudentClassListScreen(),
             RiwayatScreen(user: widget.user),
           ];
 
@@ -74,23 +83,4 @@ class _MahasiswaShellState extends State<MahasiswaShell> {
       ),
     );
   }
-}
-
-class _PendingClassScreen extends StatelessWidget {
-  const _PendingClassScreen({required this.title, required this.message});
-  final String title;
-  final String message;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(
-          message,
-          style: const TextStyle(color: AppColors.textMuted),
-        ),
-      ),
-    ),
-  );
 }

@@ -46,8 +46,11 @@ void main() {
       ),
     );
 
+    await tester.tap(find.text('Masukkan kode'));
+    await tester.pumpAndSettle();
+
     // Kirim form kosong -> pesan validasi muncul.
-    await tester.tap(find.text('Cari Sesi'));
+    await tester.tap(find.text('Lanjutkan'));
     await tester.pumpAndSettle();
     expect(find.text('Kode presensi tidak boleh kosong'), findsOneWidget);
 

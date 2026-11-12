@@ -16,6 +16,8 @@ class RiwayatScreen extends StatefulWidget {
 }
 
 class _RiwayatScreenState extends State<RiwayatScreen> {
+  String _statusFilter = 'Semua';
+
   @override
   void initState() {
     super.initState();
@@ -80,7 +82,7 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       return Column(
         children: [
           _RiwayatPeringatan(onRetry: () => provider.muatRiwayat()),
-          Expanded(child: _RiwayatList(provider: provider)),
+          Expanded(child: _historyWithFilters(provider)),
         ],
       );
     }
@@ -94,11 +96,40 @@ class _RiwayatScreenState extends State<RiwayatScreen> {
       );
     }
 
-    return _RiwayatList(
-      provider: provider,
+    return _historyWithFilters(
+      provider,
       header: provider.loadingRiwayat
           ? const LinearProgressIndicator(minHeight: 3)
           : null,
+    );
+  }
+
+  Widget _historyWithFilters(MahasiswaProvider provider, {Widget? header}) {
+    const statuses = ['Semua', 'Hadir', 'Izin', 'Sakit', 'Alpha'];
+    return Column(
+      children: [
+        ?header,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Row(
+            children: [
+              for (final status in statuses)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(status),
+                    selected: _statusFilter == status,
+                    onSelected: (_) => setState(() => _statusFilter = status),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _RiwayatList(provider: provider, statusFilter: _statusFilter),
+        ),
+      ],
     );
   }
 }
@@ -136,23 +167,34 @@ class _RiwayatPeringatan extends StatelessWidget {
 /// Daftar riwayat dengan tarik-untuk-menyegarkan.
 class _RiwayatList extends StatelessWidget {
   final MahasiswaProvider provider;
-  final Widget? header;
+  final String statusFilter;
 
-  const _RiwayatList({required this.provider, this.header});
+  const _RiwayatList({required this.provider, required this.statusFilter});
 
   @override
   Widget build(BuildContext context) {
+    final items = statusFilter == 'Semua'
+        ? provider.riwayat
+        : provider.riwayat
+              .where(
+                (item) =>
+                    (item['attendance'] as AttendanceModel).status ==
+                    statusFilter,
+              )
+              .toList();
     return RefreshIndicator(
       onRefresh: () => provider.muatRiwayat(),
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        itemCount: provider.riwayat.length + (header == null ? 0 : 1),
+        itemCount: items.isEmpty ? 1 : items.length,
         itemBuilder: (context, i) {
-          if (header != null) {
-            if (i == 0) return header!;
-            i -= 1;
+          if (items.isEmpty) {
+            return const Padding(
+              padding: EdgeInsets.all(24),
+              child: Center(child: Text('Tidak ada riwayat untuk status ini.')),
+            );
           }
-          final item = provider.riwayat[i];
+          final item = items[i];
           final sess = item['session'] as SessionModel;
           final att = item['attendance'] as AttendanceModel;
           return _RiwayatCard(session: sess, attendance: att);
