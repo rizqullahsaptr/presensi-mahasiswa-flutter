@@ -11,7 +11,7 @@ Dokumen ini mencatat keadaan **proyek Firebase yang telah dibuat**, bukan instru
 | Realtime Database | Singapore (`asia-southeast1`); URL di `lib/firebase_options.dart` |
 | Authentication | Email/password; akun demo sudah dibuat |
 | Profil pengguna | `users/{uid}` sudah disiapkan di Realtime Database |
-| Security Rules | Sudah dipublikasikan; **`database.rules.json` adalah rujukan isi aturan** |
+| Security Rules | Versi kelas/sesi baru sudah lulus emulator lokal; status publikasi ke Firebase utama belum diverifikasi |
 | Target konfigurasi aplikasi | Android; opsi Firebase ditulis manual dari `android/app/google-services.json` |
 
 Akun demo yang sudah ada (alamat email dan peran saja, tanpa UID/kredensial):
@@ -33,11 +33,22 @@ Profil dalam `firebase_seed_users.json` mencatat data demo tersebut; file itu bu
 
 ## Data dan Security Rules
 
-Node aplikasi: `users/{uid}` untuk profil dan indeks `attendanceSessionIds`, `sessions/{sessionId}` untuk sesi, serta `attendance/{sessionId}/{studentId}` untuk catatan kehadiran. Dosen membuat sesi tertutup lalu membukanya; saat aktif sesi memiliki `kodePresensiAktif`, dan saat ditutup field ini dihapus. Mahasiswa mencari sesi berdasarkan field aktif tersebut. Riwayat mahasiswa memanfaatkan indeks pada profil, bukan cache memori semata.
+Node lama tetap dipertahankan: `users/{uid}` untuk profil dan indeks `attendanceSessionIds`, `sessions/{sessionId}` untuk sesi, serta `attendance/{sessionId}/{studentId}` untuk catatan kehadiran. Data sesi lama tanpa `classId` dibaca sebagai arsip kompatibilitas.
 
-**Jangan gunakan blok aturan salinan dari panduan lama.** Berkas [database.rules.json](database.rules.json) adalah sumber rujukan untuk aturan yang telah dipublikasikan: ia memuat indeks query yang relevan, batasan baca/tulis berdasarkan peran, validasi sesi/kehadiran, dan hak penulisan indeks riwayat. Panduan ini **tidak** menginstruksikan publikasi aturan; bila perlu audit, bandingkan isi berkas dengan tab Rules di Firebase Console sebelum perubahan apa pun. Jangan membuka akses global demi demo.
+Alur berbasis kelas menambah path berikut:
 
-Generator di `lib/utils/code_generator.dart` menghasilkan **6 karakter alfanumerik kapital** (bukan enam digit). Tidak ada pengecekan keunikan kode secara global; kemiripan kode antar sesi mungkin terjadi. `sessions` ditelusuri dengan `kodePresensiAktif` untuk sesi terbuka, sementara presensi tiap mahasiswa pada satu sesi memakai transaksi untuk mencegah catatan ganda.
+- `classes/{classId}`: metadata kelas milik dosen, termasuk kode gabung dan satu `activeSessionId` opsional;
+- `classJoinCodes/{code}`: lookup kode gabung exact-match dengan `classId` dan `lecturerId`; parent tidak dapat dienumerasi;
+- `classMembers/{classId}/{studentId}`: membership aktif/nonaktif yang hanya dapat dibuat untuk identitas profil mahasiswa terkait;
+- `sessionParticipants/{sessionId}/{studentId}`: snapshot peserta saat sesi dibuka; snapshot inilah yang menentukan kelayakan presensi;
+- `activeSessionCodes/{code}`: lookup kode sesi aktif exact-match dengan `sessionId` dan `lecturerId`;
+- `users/{uid}/classIds`, `participantSessionIds`, dan `activeSessionIds`: indeks baca per pengguna.
+
+Objek lookup menyimpan ID dan pemilik, bukan hanya string ID, supaya Security Rules dapat memverifikasi klaim kode secara client-only tanpa Cloud Functions. Mahasiswa yang bergabung setelah snapshot dibuat tidak otomatis menjadi peserta sesi yang sedang berlangsung.
+
+**Jangan gunakan blok aturan salinan dari panduan lama.** Berkas [database.rules.json](database.rules.json) adalah sumber rujukan versi repository: ia memuat indeks query, batasan baca/tulis berdasarkan peran dan kepemilikan, validasi membership/snapshot, perlindungan collision kode, serta hak penulisan indeks. Hasil emulator lokal tidak berarti rules tersebut sudah terpasang di Firebase utama. Sebelum publikasi, bandingkan rules aktif di Firebase Console, simpan salinannya, dan minta persetujuan eksplisit pemilik proyek. Jangan membuka akses global demi demo.
+
+Generator di `lib/utils/code_generator.dart` menghasilkan **6 karakter alfanumerik kapital** (bukan enam digit). Alur baru mengklaim kode lewat indeks exact-match `classJoinCodes` atau `activeSessionCodes`; transaksi dan rules mencegah satu kode aktif dimiliki sesi/kelas lain. Presensi tiap mahasiswa pada satu sesi tetap memakai transaksi untuk mencegah catatan ganda.
 
 ## Pemeriksaan lokal
 
@@ -56,6 +67,16 @@ cd test_rules
 npm install
 npm test
 ```
+
+Runner menjalankan `rules.test.js` dan `class_rules.test.js` berurutan dengan satu emulator. Suite kelas memeriksa kepemilikan kelas, join/reactivasi membership, snapshot peserta, collision kode aktif, koreksi status, dan penolakan outsider. Per 12 November 2026, eksekusi lokal terakhir menghasilkan **51/51 lulus** (38 regresi lama + 13 skenario baru).
+
+Jika dan hanya jika rules telah diaudit serta publikasi ke proyek utama disetujui, perintah deployment dari root repository adalah:
+
+```bash
+firebase deploy --only database
+```
+
+Perintah deployment tersebut tidak dijalankan sebagai bagian dari pengujian lokal dan tidak boleh dijalankan sekadar mengikuti dokumen ini.
 
 Hasil unit/widget test, analisis statis, atau uji emulator adalah pemeriksaan kode/aturan lokal; **tidak membuktikan alur Firebase pada perangkat Android**. Catat hasil perintah yang benar-benar dijalankan, jangan mengklaim pengujian yang belum dilakukan.
 

@@ -51,7 +51,12 @@ async function main() {
   }
 
   console.log('[Runner] Menjalankan Security Rules Unit Test Suite...');
-  const testProc = spawn('node', ['--test', path.resolve(__dirname, 'rules.test.js')], {
+  const testProc = spawn('node', [
+    '--test',
+    '--test-concurrency=1',
+    path.resolve(__dirname, 'rules.test.js'),
+    path.resolve(__dirname, 'class_rules.test.js'),
+  ], {
     stdio: 'inherit',
   });
 
