@@ -37,8 +37,8 @@
         "activeSessionIds": {
           ".read": "auth != null && auth.uid === $uid",
           "$sessionId": {
-            ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'dosen' && root.child('sessions').child($sessionId).child('lecturerId').val() === auth.uid && root.child('sessionParticipants').child($sessionId).child($uid).exists() && newData.val() === true",
-            ".validate": "newData.val() === true"
+            ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'dosen' && root.child('sessions').child($sessionId).child('lecturerId').val() === auth.uid && ((!newData.exists() && data.val() === true) || (newData.val() === true && root.child('sessionParticipants').child($sessionId).child($uid).exists()))",
+            ".validate": "!newData.exists() || newData.val() === true"
           }
         }
       }
@@ -70,7 +70,7 @@
       }
     },
     "sessions": {
-      ".read": "auth != null && ((query.orderByChild === 'lecturerId' && query.equalTo === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'dosen') || (query.orderByChild === 'kodePresensiAktif' && query.equalTo != null && root.child('users').child(auth.uid).child('role').val() === 'mahasiswa'))",
+      ".read": "auth != null && ((query.orderByChild === 'lecturerId' && query.equalTo === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'dosen') || (query.orderByChild === 'classId' && query.equalTo != null && root.child('users').child(auth.uid).child('role').val() === 'dosen' && root.child('classes').child(query.equalTo).child('lecturerId').val() === auth.uid) || (query.orderByChild === 'kodePresensiAktif' && query.equalTo != null && root.child('users').child(auth.uid).child('role').val() === 'mahasiswa'))",
       ".indexOn": [
         "lecturerId",
         "classId",

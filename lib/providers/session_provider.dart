@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/user_model.dart';
 import '../models/session_model.dart';
 import '../models/attendance_model.dart';
+import '../services/session_repository.dart';
 import '../services/session_service.dart';
 
 // ─────────────────────────────────────────
@@ -236,5 +237,184 @@ class DosenProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+}
+
+enum SessionActionState {
+  idle,
+  loading,
+  success,
+  invalidInput,
+  activeSessionConflict,
+  noParticipants,
+  legacyReadOnly,
+  recoverableError,
+}
+
+enum AttendanceFlowState {
+  idle,
+  loading,
+  success,
+  alreadyPresent,
+  sessionInactive,
+  invalidCode,
+  notParticipant,
+  recoverableError,
+}
+
+class LecturerSessionProvider extends ChangeNotifier {
+  LecturerSessionProvider(this._repository, this.user);
+
+  final SessionRepository _repository;
+  final UserModel user;
+
+  SessionActionState _actionState = SessionActionState.idle;
+  String? _errorMessage;
+
+  SessionActionState get actionState => _actionState;
+  String? get errorMessage => _errorMessage;
+
+  Future<SessionModel?> createClassSession({
+    required String classId,
+    required int nomorPertemuan,
+    required String judulSesi,
+    String informasiPertemuan = '',
+  }) async {
+    if (classId.trim().isEmpty ||
+        nomorPertemuan <= 0 ||
+        judulSesi.trim().isEmpty) {
+      _actionState = SessionActionState.invalidInput;
+      _errorMessage = 'Kelas, nomor pertemuan, dan judul wajib valid.';
+      notifyListeners();
+      return null;
+    }
+    _setLoading();
+    try {
+      final session = await _repository.createClassSession(
+        lecturerId: user.uid,
+        classId: classId,
+        nomorPertemuan: nomorPertemuan,
+        judulSesi: judulSesi,
+        informasiPertemuan: informasiPertemuan,
+      );
+      _actionState = SessionActionState.success;
+      notifyListeners();
+      return session;
+    } catch (_) {
+      _recoverableError('Gagal membuat pertemuan. Coba lagi.');
+      return null;
+    }
+  }
+
+  Future<OpenSessionResult?> openClassSession(String sessionId) async {
+    _setLoading();
+    try {
+      final result = await _repository.openClassSession(
+        lecturerId: user.uid,
+        sessionId: sessionId,
+      );
+      _actionState = switch (result) {
+        OpenSessionResult.opened ||
+        OpenSessionResult.reopened => SessionActionState.success,
+        OpenSessionResult.classAlreadyHasActiveSession =>
+          SessionActionState.activeSessionConflict,
+        OpenSessionResult.noParticipants => SessionActionState.noParticipants,
+      };
+      notifyListeners();
+      return result;
+    } on UnsupportedError {
+      _actionState = SessionActionState.legacyReadOnly;
+      _errorMessage = 'Sesi lama hanya dapat dilihat.';
+      notifyListeners();
+      return null;
+    } catch (_) {
+      _recoverableError('Gagal membuka sesi. Coba lagi.');
+      return null;
+    }
+  }
+
+  Future<bool> closeClassSession(String sessionId) async {
+    _setLoading();
+    try {
+      await _repository.closeClassSession(
+        lecturerId: user.uid,
+        sessionId: sessionId,
+      );
+      _actionState = SessionActionState.success;
+      notifyListeners();
+      return true;
+    } on UnsupportedError {
+      _actionState = SessionActionState.legacyReadOnly;
+      _errorMessage = 'Sesi lama hanya dapat dilihat.';
+      notifyListeners();
+      return false;
+    } catch (_) {
+      _recoverableError('Gagal menutup sesi. Coba lagi.');
+      return false;
+    }
+  }
+
+  void _setLoading() {
+    _actionState = SessionActionState.loading;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void _recoverableError(String message) {
+    _actionState = SessionActionState.recoverableError;
+    _errorMessage = message;
+    notifyListeners();
+  }
+}
+
+class StudentSessionProvider extends ChangeNotifier {
+  StudentSessionProvider(
+    this._repository,
+    this.user, {
+    this.operationTimeout = const Duration(seconds: 20),
+  });
+
+  final SessionRepository _repository;
+  final UserModel user;
+  final Duration operationTimeout;
+
+  AttendanceFlowState _attendanceState = AttendanceFlowState.idle;
+  String? _errorMessage;
+
+  AttendanceFlowState get attendanceState => _attendanceState;
+  String? get errorMessage => _errorMessage;
+
+  Future<AttendanceWriteResult?> submitAttendance(String code) async {
+    _attendanceState = AttendanceFlowState.loading;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final result = await _repository
+          .submitAttendance(code: code, studentId: user.uid)
+          .timeout(operationTimeout);
+      _attendanceState = switch (result) {
+        AttendanceWriteResult.success => AttendanceFlowState.success,
+        AttendanceWriteResult.alreadyPresent =>
+          AttendanceFlowState.alreadyPresent,
+        AttendanceWriteResult.sessionInactive =>
+          AttendanceFlowState.sessionInactive,
+        AttendanceWriteResult.invalidCode => AttendanceFlowState.invalidCode,
+        AttendanceWriteResult.notParticipant =>
+          AttendanceFlowState.notParticipant,
+      };
+      notifyListeners();
+      return result;
+    } catch (_) {
+      _attendanceState = AttendanceFlowState.recoverableError;
+      _errorMessage = 'Koneksi bermasalah. Coba lagi.';
+      notifyListeners();
+      return null;
+    }
+  }
+
+  void resetAttendanceState() {
+    _attendanceState = AttendanceFlowState.idle;
+    _errorMessage = null;
+    notifyListeners();
   }
 }

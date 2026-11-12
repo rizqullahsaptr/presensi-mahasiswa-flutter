@@ -276,4 +276,52 @@ describe('Class, membership, and class-session rules', () => {
       classId: 'kelas-lain', lecturerId: 'dosen2',
     }));
   });
+
+  it('16. owner can query sessions by owned classId', async () => {
+    await seedClass({ withSession: true });
+    const owner = testEnv.authenticatedContext('dosen1').database();
+    const snap = await assertSucceeds(
+      owner.ref('sessions').orderByChild('classId').equalTo('kelas1').once('value')
+    );
+    assert.ok(snap.val().sesi1);
+
+    const other = testEnv.authenticatedContext('dosen2').database();
+    await assertFails(
+      other.ref('sessions').orderByChild('classId').equalTo('kelas1').once('value')
+    );
+  });
+
+  it('17. owner writes participant indexes only after snapshot exists', async () => {
+    await seedClass({ withMember: true, withSession: true });
+    const owner = testEnv.authenticatedContext('dosen1').database();
+    await assertFails(owner.ref('users/mhs1/activeSessionIds/sesi1').set(true));
+    await assertSucceeds(owner.ref('sessionParticipants/sesi1/mhs1').set({
+      nama: 'Mahasiswa Satu', identitas: 'M001', includedAt: 1200,
+    }));
+    await assertSucceeds(owner.ref().update({
+      'users/mhs1/participantSessionIds/sesi1': true,
+      'users/mhs1/activeSessionIds/sesi1': true,
+    }));
+  });
+
+  it('18. close clears owner claims and participant active index atomically', async () => {
+    await seedClass({ withMember: true, withSession: true });
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      const db = context.database();
+      await db.ref('classes/kelas1/activeSessionId').set('sesi1');
+      await db.ref('sessionParticipants/sesi1/mhs1').set({
+        nama: 'Mahasiswa Satu', identitas: 'M001', includedAt: 1200,
+      });
+      await db.ref('users/mhs1/activeSessionIds/sesi1').set(true);
+    });
+    const owner = testEnv.authenticatedContext('dosen1').database();
+    await assertSucceeds(owner.ref().update({
+      'sessions/sesi1/status': 'ditutup',
+      'sessions/sesi1/kodePresensiAktif': null,
+      'sessions/sesi1/waktuDitutup': 1400,
+      'classes/kelas1/activeSessionId': null,
+      'activeSessionCodes/SESI12': null,
+      'users/mhs1/activeSessionIds/sesi1': null,
+    }));
+  });
 });

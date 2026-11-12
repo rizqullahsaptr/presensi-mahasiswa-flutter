@@ -68,7 +68,7 @@ npm install
 npm test
 ```
 
-Runner menjalankan `rules.test.js` dan `class_rules.test.js` berurutan dengan satu emulator. Suite kelas memeriksa kepemilikan kelas, join/reactivasi membership, snapshot peserta, collision kode aktif, koreksi status, dan penolakan outsider. Per 12 November 2026, eksekusi lokal terakhir menghasilkan **53/53 lulus** (38 regresi lama + 15 skenario baru).
+Runner menjalankan `rules.test.js` dan `class_rules.test.js` berurutan dengan satu emulator. Suite kelas memeriksa kepemilikan kelas, join/reactivasi membership, snapshot peserta, collision kode aktif, koreksi status, penolakan outsider, query sesi per kelas, serta pembersihan indeks saat sesi ditutup. Per 12 November 2026, eksekusi lokal terakhir menghasilkan **56/56 lulus** (38 regresi lama + 18 skenario baru).
 
 Jika dan hanya jika rules telah diaudit serta publikasi ke proyek utama disetujui, perintah deployment dari root repository adalah:
 
