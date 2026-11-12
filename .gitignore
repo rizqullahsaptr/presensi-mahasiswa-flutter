@@ -57,3 +57,6 @@ test_rules/firebase-database-emulator.jar
 
 # Local demonstration user seed; never publish personal account mappings.
 /firebase_seed_users.json
+
+# Local execution ledger for Superpowers plans.
+.superpowers/
