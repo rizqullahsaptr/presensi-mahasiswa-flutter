@@ -63,11 +63,10 @@ class LecturerClassListScreen extends StatelessWidget {
             return SoftCard(
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => LecturerClassDetailScreen(
-                    classModel: item,
-                    initialTab: recapOnly ? 2 : 0,
-                  ),
+                LecturerClassDetailScreen.route(
+                  context,
+                  classModel: item,
+                  initialTab: recapOnly ? 2 : 0,
                 ),
               ),
               child: Row(

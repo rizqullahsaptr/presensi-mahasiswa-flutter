@@ -23,6 +23,27 @@ class LecturerClassDetailScreen extends StatelessWidget {
   final ClassModel classModel;
   final int initialTab;
 
+  static Route<void> route(
+    BuildContext context, {
+    required ClassModel classModel,
+    int initialTab = 0,
+  }) {
+    final classes = context.read<LecturerClassProvider>();
+    final sessions = context.read<LecturerSessionProvider>();
+    return MaterialPageRoute<void>(
+      builder: (_) => MultiProvider(
+        providers: [
+          ChangeNotifierProvider.value(value: classes),
+          ChangeNotifierProvider.value(value: sessions),
+        ],
+        child: LecturerClassDetailScreen(
+          classModel: classModel,
+          initialTab: initialTab,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(

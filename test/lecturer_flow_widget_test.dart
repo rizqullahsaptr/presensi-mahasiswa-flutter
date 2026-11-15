@@ -10,6 +10,8 @@ import 'package:presensi_mahasiswa/models/user_model.dart';
 import 'package:presensi_mahasiswa/providers/class_provider.dart';
 import 'package:presensi_mahasiswa/providers/session_provider.dart';
 import 'package:presensi_mahasiswa/screens/dosen/class_detail_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/class_list_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/lecturer_dashboard_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/create_class_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/legacy_session_archive_screen.dart';
 import 'package:presensi_mahasiswa/services/class_repository.dart';
@@ -38,6 +40,59 @@ const classModel = ClassModel(
 );
 
 void main() {
+  for (final recapOnly in [false, true]) {
+    testWidgets('class list navigation retains providers (recap=$recapOnly)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _roleRoute(LecturerClassListScreen(recapOnly: recapOnly)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mobile Programming'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      if (recapOnly) {
+        expect(find.text('Tingkat kehadiran'), findsOneWidget);
+      } else {
+        expect(find.text('Kode gabung kelas'), findsOneWidget);
+      }
+      await tester.tap(find.text('Pertemuan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Buat Pertemuan'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mobile Programming'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('dashboard class navigation retains providers', (tester) async {
+    await tester.pumpWidget(
+      _roleRoute(const LecturerDashboardScreen(user: lecturerUser)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mobile Programming'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Kode gabung kelas'), findsOneWidget);
+  });
+
+  testWidgets('dashboard archive navigation retains session provider', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _roleRoute(const LecturerDashboardScreen(user: lecturerUser)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lihat Sesi Lama'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Sesi sebelum kelas'), findsOneWidget);
+    expect(find.text('Baca saja'), findsOneWidget);
+  });
+
   testWidgets('form buat kelas menolak kolom wajib yang kosong', (
     tester,
   ) async {
@@ -114,6 +169,23 @@ void main() {
     expect(find.text('Tutup Sesi'), findsNothing);
   });
 }
+
+// Keep providers below Navigator, matching the real role shell's scope.
+Widget _roleRoute(Widget screen) => MaterialApp(
+  home: MultiProvider(
+    providers: [
+      ChangeNotifierProvider(
+        create: (_) =>
+            LecturerClassProvider(_FakeClassRepository(), lecturerUser),
+      ),
+      ChangeNotifierProvider(
+        create: (_) =>
+            LecturerSessionProvider(_FakeSessionRepository(), lecturerUser),
+      ),
+    ],
+    child: screen,
+  ),
+);
 
 class _FakeClassRepository implements ClassRepository {
   @override

@@ -161,9 +161,7 @@ class LecturerDashboardScreen extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (_) => const LegacySessionArchiveScreen(),
-              ),
+              LegacySessionArchiveScreen.route(context),
             ),
             icon: const Icon(Icons.inventory_2_outlined),
             label: const Text('Lihat Sesi Lama'),
@@ -183,9 +181,7 @@ class _ClassCard extends StatelessWidget {
   Widget build(BuildContext context) => SoftCard(
     onTap: () => Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => LecturerClassDetailScreen(classModel: classModel),
-      ),
+      LecturerClassDetailScreen.route(context, classModel: classModel),
     ),
     child: Row(
       children: [

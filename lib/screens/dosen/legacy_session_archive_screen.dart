@@ -9,6 +9,16 @@ import '../../widgets/soft_card.dart';
 class LegacySessionArchiveScreen extends StatelessWidget {
   const LegacySessionArchiveScreen({super.key});
 
+  static Route<void> route(BuildContext context) {
+    final sessions = context.read<LecturerSessionProvider>();
+    return MaterialPageRoute<void>(
+      builder: (_) => ChangeNotifierProvider.value(
+        value: sessions,
+        child: const LegacySessionArchiveScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final provider = context.read<LecturerSessionProvider>();
