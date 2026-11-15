@@ -235,7 +235,11 @@ class SessionService implements SessionRepository {
     }
 
     try {
-      if (!isReopen) await participantRef.set(participantData);
+      if (!isReopen) {
+        // Writes must target each participant: write permission is scoped to
+        // sessionParticipants/{sessionId}/{studentId}, not the whole roster.
+        await participantRef.update(Map<String, Object?>.from(participantData));
+      }
       final now = DateTime.now().millisecondsSinceEpoch;
       final updates = <String, Object?>{
         'sessions/$sessionId/status': 'aktif',

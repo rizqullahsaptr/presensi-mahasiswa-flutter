@@ -96,6 +96,32 @@ async function seedClass({ withMember = false, withSession = false } = {}) {
 }
 
 describe('Class, membership, and class-session rules', () => {
+  it('opening a closed class session writes participant children and activates all indexes', async () => {
+    await seedClass({ withMember: true });
+    await testEnv.withSecurityRulesDisabled(async context => {
+      const closed = { ...sessionData, status: 'ditutup' };
+      delete closed.kodePresensiAktif;
+      await context.database().ref('sessions/sesi1').set(closed);
+    });
+    const owner = testEnv.authenticatedContext('dosen1').database();
+    const participants = { mhs1: { nama: 'Mahasiswa Satu', identitas: 'M001', includedAt: 1200 } };
+    await assertSucceeds(owner.ref('classes/kelas1/activeSessionId').set('sesi1'));
+    await assertSucceeds(owner.ref('activeSessionCodes/SESI12').set({sessionId: 'sesi1', lecturerId: 'dosen1'}));
+    // Parent overwrite is intentionally forbidden by child-scoped permissions.
+    await assertFails(owner.ref('sessionParticipants/sesi1').set(participants));
+    await assertSucceeds(owner.ref('sessionParticipants/sesi1').update(participants));
+    await assertSucceeds(owner.ref().update({
+      'sessions/sesi1/status': 'aktif',
+      'sessions/sesi1/kodePresensiAktif': 'SESI12',
+      'sessions/sesi1/waktuDibuka': 1300,
+      'users/mhs1/participantSessionIds/sesi1': true,
+      'users/mhs1/activeSessionIds/sesi1': true,
+    }));
+    const student = testEnv.authenticatedContext('mhs1').database();
+    assert.equal((await student.ref('sessions/sesi1/status').once('value')).val(), 'aktif');
+    assert.equal((await student.ref('users/mhs1/activeSessionIds/sesi1').once('value')).val(), true);
+  });
+
   it('join sequence reads code and own membership before writing, then reads protected class', async () => {
     await seedClass();
     const student = testEnv.authenticatedContext('mhs1').database();
