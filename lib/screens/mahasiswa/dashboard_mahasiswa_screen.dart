@@ -9,7 +9,7 @@ import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/app_tokens.dart';
 import '../../utils/validators.dart';
-import '../../widgets/initials_avatar.dart';
+import '../../widgets/account_menu_button.dart';
 import '../../widgets/attendance_code_control.dart';
 import '../../widgets/recent_activity_card.dart';
 import '../../widgets/soft_card.dart';
@@ -288,15 +288,9 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
                       ],
                     ),
                   ),
-                  PopupMenuButton<String>(
-                    tooltip: 'Profil',
-                    onSelected: (value) {
-                      if (value == 'logout') _confirmLogout();
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'logout', child: Text('Keluar')),
-                    ],
-                    child: InitialsAvatar(name: widget.user.nama, radius: 23),
+                  AccountMenuButton(
+                    name: widget.user.nama,
+                    onLogout: _confirmLogout,
                   ),
                 ],
               ),

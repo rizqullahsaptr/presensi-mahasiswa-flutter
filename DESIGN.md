@@ -27,7 +27,7 @@ Jika source dan prototype berbeda, catat perbedaannya dan perbaiki source. Janga
 - Bayangan membantu menunjukkan lapisan, tetapi label, border, dan kontras tetap harus cukup tanpa bayangan.
 - Tidak ada jam/tanggal besar di dashboard. Status bar Android sudah menyediakan waktu.
 - Tidak ada tombol Hadir/Izin/Alpha ambigu di dashboard. Aktivitas terakhir menjadi penggantinya.
-- Avatar memakai inisial akun. Foto pada prototype adalah placeholder, bukan aset profil aplikasi.
+- Pemicu menu akun memakai ikon orang + label `Profil` + chevron putih pada tombol navy, agar fungsi akun/keluar jelas. Foto pada prototype adalah placeholder, bukan aset profil aplikasi.
 - Semua angka, nama kelas, dan pertemuan runtime berasal dari data yang tersedia. Angka prototype bukan data aplikasi.
 
 ## 3. Design tokens
@@ -99,6 +99,7 @@ Batasi ellipsis pada konten ringkas seperti kartu. Judul panjang di detail harus
 | AttendanceCodeControl | Lingkaran berlapis, kode pill enam slot, tombol Presensi | `lib/widgets/attendance_code_control.dart` |
 | FloatingNavBar | Pill bawah, tiga tujuan, lingkaran navy pada item terpilih | `lib/widgets/floating_nav_bar.dart` |
 | RecentActivityCard | Judul, pertemuan, badge status dan chevron; menuju riwayat | `lib/widgets/recent_activity_card.dart` |
+| AccountMenuButton | Tombol navy, ikon profil putih + label + chevron, tinggi sentuh 48 dp; menu menampilkan nama akun dan Keluar dengan ikon logout | `lib/widgets/account_menu_button.dart` |
 | SessionWeekPicker | Strip tujuh hari, navigasi minggu, pemilih tanggal, hapus filter | `lib/widgets/session_week_picker.dart` |
 
 Detail geometri kontrol presensi saat ini: area 320×320 dp; lingkaran 312/274/236 dp; area isi 202 dp; tombol 134×44 dp. Geometri boleh menyusut proporsional di layar sempit. Target area sentuh tetap minimal 48×48 dp; tombol 44 dp saat ini perlu ruang sentuh tambahan, bukan alasan mengecilkan target aksesibilitas.
@@ -119,7 +120,7 @@ Urutan: sapaan + avatar → kartu konteks kelas/pertemuan → kontrol presensi k
 - Kartu konteks harus menyebut apakah data itu sesi aktif atau pertemuan terakhir. Riwayat lama tidak boleh dilabeli kelas aktif.
 - Ketuk input/presensi membuka bottom sheet kode; enam slot bukan pemindai QR sungguhan.
 - Aktivitas terakhir membuka Riwayat; tidak mengirim presensi.
-- Beranda/Kelas/Riwayat menjadi tiga tujuan navigasi mahasiswa; logout ada pada avatar dengan konfirmasi.
+- Beranda/Kelas/Riwayat menjadi tiga tujuan navigasi mahasiswa; logout ada pada menu Profil dengan konfirmasi.
 
 ### Mahasiswa — Kelas Saya
 

@@ -343,6 +343,8 @@ void main() {
     ('16-student-classes', '1 dari 2 hadir'),
     ('17-attendance-status-menu', 'Kehadiran • Pertemuan 5'),
     ('18-class-tab-pressed', 'Pertemuan'),
+    ('19-lecturer-profile-menu', 'Dr. Rina Pratama'),
+    ('20-student-profile-menu', 'Alya Putri'),
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
@@ -374,6 +376,7 @@ void main() {
             child: const LoginScreen(),
           );
         case '02-lecturer-dashboard':
+        case '19-lecturer-profile-menu':
           child = MultiProvider(
             providers: [
               ChangeNotifierProvider<LecturerClassProvider>.value(
@@ -410,6 +413,7 @@ void main() {
             ),
           );
         case '06-student-dashboard':
+        case '20-student-profile-menu':
         case '07-code-entry':
         case '10-validation':
         case '15-code-error':
@@ -476,7 +480,7 @@ void main() {
           );
       }
 
-      if (name == '06-student-dashboard') {
+      if (name == '06-student-dashboard' || name == '20-student-profile-menu') {
         child = Scaffold(
           body: child,
           bottomNavigationBar: FloatingNavBar(
@@ -518,6 +522,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 150));
       TestGesture? heldPress;
+      if (name == '19-lecturer-profile-menu' ||
+          name == '20-student-profile-menu') {
+        await tester.tap(find.byTooltip('Profil dan keluar'));
+        await tester.pumpAndSettle();
+      }
       if (name == '18-class-tab-pressed') {
         heldPress = await tester.startGesture(
           tester.getCenter(find.text('Peserta')),
@@ -582,6 +591,16 @@ void main() {
         image.dispose();
       });
       debugPrint('CAPTURED $name');
+      if (name == '19-lecturer-profile-menu' ||
+          name == '20-student-profile-menu') {
+        await tester.tap(find.text('Keluar'));
+        await tester.pumpAndSettle();
+        expect(find.text('Yakin ingin keluar dari aplikasi?'), findsOneWidget);
+        await tester.tap(find.text('Batal'));
+        await tester.pumpAndSettle();
+        expect(find.text('Profil'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
       if (name == '17-attendance-status-menu') {
         await tester.tap(find.widgetWithText(MenuItemButton, 'Izin'));
         await tester.pumpAndSettle();

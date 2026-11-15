@@ -6,7 +6,7 @@ import '../../models/session_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/session_provider.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/initials_avatar.dart';
+import '../../widgets/account_menu_button.dart';
 import 'buat_sesi_screen.dart';
 import 'detail_sesi_dosen_screen.dart';
 
@@ -46,17 +46,11 @@ class DashboardDosenScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('PresensiIN'),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: 'Profil',
-            onSelected: (value) {
-              if (value == 'logout') _confirmLogout(context);
-            },
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'logout', child: Text('Keluar')),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: InitialsAvatar(name: user.nama, radius: 18),
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: AccountMenuButton(
+              name: user.nama,
+              onLogout: () => _confirmLogout(context),
             ),
           ),
         ],
