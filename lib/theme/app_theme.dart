@@ -46,6 +46,14 @@ class AppTheme {
           error: AppColors.danger,
         ),
     scaffoldBackgroundColor: background,
+    popupMenuTheme: PopupMenuThemeData(
+      color: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+        side: const BorderSide(color: AppColors.border),
+      ),
+    ),
     dialogTheme: DialogThemeData(
       backgroundColor: const Color(0xFFF5F7FC),
       surfaceTintColor: Colors.transparent,

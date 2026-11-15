@@ -22,10 +22,10 @@ class SoftCard extends StatelessWidget {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFFAFBFF), Color(0xFFF0F3FA)],
+        colors: [AppColors.surface, AppColors.surfaceSoft],
       ),
       borderRadius: BorderRadius.circular(AppRadii.md),
-      border: Border.all(color: Colors.white.withValues(alpha: .75)),
+      border: Border.all(color: AppColors.border),
       boxShadow: const [
         BoxShadow(
           color: Color(0xFFFFFFFF),
@@ -33,7 +33,7 @@ class SoftCard extends StatelessWidget {
           offset: Offset(-4, -4),
         ),
         BoxShadow(
-          color: Color(0x162F456E),
+          color: Color(0x202F456E),
           blurRadius: 16,
           offset: Offset(4, 7),
         ),
@@ -42,6 +42,7 @@ class SoftCard extends StatelessWidget {
     child: Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(AppRadii.md),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.md),

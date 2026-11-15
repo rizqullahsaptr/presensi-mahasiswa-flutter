@@ -118,6 +118,18 @@ const roster = <AttendanceEntry>[
 class CaptureSessionService extends SessionService {
   CaptureSessionService() : super.withReaderForTesting((_) async => null);
 
+  ({String sessionId, String studentId, String status})? correction;
+
+  @override
+  Future<void> correctAttendance({
+    required String lecturerId,
+    required String sessionId,
+    required String studentId,
+    required String status,
+  }) async {
+    correction = (sessionId: sessionId, studentId: studentId, status: status);
+  }
+
   // Stable stream identities prevent StreamBuilder resubscription loops.
   final _sessions = Stream<List<SessionModel>>.value([active, closed]);
   final _details = <String, Stream<SessionModel?>>{};
@@ -329,6 +341,8 @@ void main() {
     ('14-attendance-success', 'Presensi Berhasil!'),
     ('15-code-error', 'Kode Tidak Ditemukan'),
     ('16-student-classes', '1 dari 2 hadir'),
+    ('17-attendance-status-menu', 'Kehadiran • Pertemuan 5'),
+    ('18-class-tab-pressed', 'Pertemuan'),
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
@@ -379,6 +393,8 @@ void main() {
           );
         case '04-active-detail-code':
         case '05-attendance-roster-status':
+        case '17-attendance-status-menu':
+        case '18-class-tab-pressed':
           child = MultiProvider(
             providers: [
               ChangeNotifierProvider<LecturerClassProvider>.value(
@@ -501,12 +517,26 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 150));
       await tester.pump(const Duration(milliseconds: 150));
+      TestGesture? heldPress;
+      if (name == '18-class-tab-pressed') {
+        heldPress = await tester.startGesture(
+          tester.getCenter(find.text('Peserta')),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       if (name == '14-attendance-success') {
         await tester.tap(find.text('Presensi Sekarang'));
         await tester.pumpAndSettle();
-      } else if (name == '05-attendance-roster-status') {
+      } else if (name == '05-attendance-roster-status' ||
+          name == '17-attendance-status-menu') {
         await tester.tap(find.byTooltip('Kelola Kehadiran').first);
         await tester.pumpAndSettle();
+        if (name == '17-attendance-status-menu') {
+          await tester.tap(find.widgetWithText(TextButton, 'Hadir').first);
+          await tester.pumpAndSettle();
+          expect(find.byType(MenuItemButton), findsNWidgets(4));
+        }
       } else if (name == '15-code-error') {
         await tester.tap(find.text('Masukkan kode'));
         await tester.pumpAndSettle();
@@ -545,6 +575,23 @@ void main() {
         image.dispose();
       });
       debugPrint('CAPTURED $name');
+      if (name == '17-attendance-status-menu') {
+        await tester.tap(find.widgetWithText(MenuItemButton, 'Izin'));
+        await tester.pumpAndSettle();
+        expect(service.correction, (
+          sessionId: active.sessionId,
+          studentId: student.uid,
+          status: 'Izin',
+        ));
+        expect(find.byType(MenuItemButton), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+      if (heldPress != null) {
+        await heldPress.up();
+        await tester.pumpAndSettle();
+        expect(find.text('Kode gabung kelas'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
       debugDisableShadows = previousShadows;
     });
   }

@@ -24,24 +24,29 @@ class FloatingNavBar extends StatelessWidget {
     minimum: const EdgeInsets.fromLTRB(32, 8, 32, 18),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F4FA),
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.pill),
-        border: Border.all(color: Colors.white.withValues(alpha: .8)),
+        border: Border.all(color: AppColors.border),
         boxShadow: AppShadows.soft,
       ),
-      child: SizedBox(
-        height: 66,
-        child: Row(
-          children: [
-            for (var index = 0; index < destinations.length; index++)
-              Expanded(
-                child: _NavItem(
-                  destination: destinations[index],
-                  selected: index == currentIndex,
-                  onTap: () => onChanged(index),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (var index = 0; index < destinations.length; index++)
+                Expanded(
+                  child: _NavItem(
+                    destination: destinations[index],
+                    selected: index == currentIndex,
+                    onTap: () => onChanged(index),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

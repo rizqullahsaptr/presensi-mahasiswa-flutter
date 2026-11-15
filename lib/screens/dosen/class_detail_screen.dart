@@ -76,6 +76,15 @@ class LecturerClassDetailScreen extends StatelessWidget {
                   indicatorSize: TabBarIndicatorSize.tab,
                   labelColor: Colors.white,
                   unselectedLabelColor: AppColors.navy,
+                  splashBorderRadius: BorderRadius.circular(AppRadii.md),
+                  splashFactory: InkRipple.splashFactory,
+                  overlayColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.pressed) ||
+                        states.contains(WidgetState.focused)) {
+                      return AppColors.navy.withValues(alpha: .10);
+                    }
+                    return null;
+                  }),
                   labelStyle: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -809,19 +818,10 @@ class _SessionRosterSheet extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         title: Text(entry.nama),
                         subtitle: Text(entry.identitas),
-                        trailing: DropdownButton<String>(
-                          value: _editableStatus(entry.status),
-                          underline: const SizedBox.shrink(),
-                          items: const ['Hadir', 'Izin', 'Sakit', 'Alpha']
-                              .map(
-                                (status) => DropdownMenuItem(
-                                  value: status,
-                                  child: Text(status),
-                                ),
-                              )
-                              .toList(),
+                        trailing: _AttendanceStatusMenu(
+                          status: _editableStatus(entry.status),
+                          studentName: entry.nama,
                           onChanged: (status) {
-                            if (status == null) return;
                             provider.correctAttendance(
                               sessionId: session.sessionId,
                               studentId: entry.studentId,
@@ -840,6 +840,79 @@ class _SessionRosterSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AttendanceStatusMenu extends StatelessWidget {
+  const _AttendanceStatusMenu({
+    required this.status,
+    required this.studentName,
+    required this.onChanged,
+  });
+
+  final String status;
+  final String studentName;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    clipBehavior: Clip.antiAlias,
+    style: MenuStyle(
+      backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
+      surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
+    ),
+    menuChildren: [
+      for (final option in const ['Hadir', 'Izin', 'Sakit', 'Alpha'])
+        MenuItemButton(
+          onPressed: () => onChanged(option),
+          clipBehavior: Clip.antiAlias,
+          style: MenuItemButton.styleFrom(
+            minimumSize: const Size(144, 48),
+            foregroundColor: AppColors.navy,
+            backgroundColor: option == status
+                ? AppColors.powderBlue
+                : Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.sm),
+            ),
+          ),
+          trailingIcon: option == status
+              ? const Icon(Icons.check_rounded, size: 18)
+              : const SizedBox(width: 18),
+          child: Text(option),
+        ),
+    ],
+    builder: (context, controller, child) => TextButton(
+      onPressed: () =>
+          controller.isOpen ? controller.close() : controller.open(),
+      style: TextButton.styleFrom(
+        backgroundColor: AppColors.powderBlue,
+        foregroundColor: AppColors.navy,
+        minimumSize: const Size(100, 48),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+          side: const BorderSide(color: AppColors.border),
+        ),
+      ),
+      child: Semantics(
+        label: 'Ubah status $studentName',
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(status),
+            const SizedBox(width: 6),
+            const Icon(Icons.expand_more_rounded, size: 18),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 String _editableStatus(String value) =>

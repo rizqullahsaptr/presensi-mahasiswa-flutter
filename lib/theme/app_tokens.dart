@@ -5,8 +5,9 @@ abstract final class AppColors {
   static const navyAccent = Color(0xFF244E73);
   static const mediumBlue = Color(0xFF5E8FB5);
   static const powderBlue = Color(0xFFE8EFF6);
-  static const background = Color(0xFFF7F8FA);
+  static const background = Color(0xFFE9EEF5);
   static const surface = Color(0xFFFFFFFF);
+  static const surfaceSoft = Color(0xFFF7F9FD);
   static const text = Color(0xFF17212B);
   static const textMuted = Color(0xFF687582);
   static const border = Color(0xFFDCE4EC);

@@ -11,7 +11,7 @@ void main() {
     expect(AppColors.navyAccent, const Color(0xFF244E73));
     expect(AppColors.mediumBlue, const Color(0xFF5E8FB5));
     expect(AppColors.powderBlue, const Color(0xFFE8EFF6));
-    expect(AppColors.background, const Color(0xFFF7F8FA));
+    expect(AppColors.background, const Color(0xFFE9EEF5));
   });
 
   testWidgets(

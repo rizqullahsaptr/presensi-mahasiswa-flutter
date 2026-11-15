@@ -2,6 +2,8 @@
 
 Tanggal penyusunan: 13 November 2026 (WIB). Acuan implementasi diperiksa sampai commit `37bfa48`.
 
+Revisi visual 15 November 2026, arahan langsung Putra dari screenshot kelas: tingkatkan pemisahan kartu dan latar; sudut menu status dan efek tekan tiga tab harus mengikuti bentuk membulat. Revisi ini memperbarui token permukaan di bawah, dengan palet navy tetap.
+
 Dokumen ini menjadi acuan UI/UX proyek, bukan laporan akademik. Disusun dari prototype yang dipilih Putra dan revisi percakapan 12–13 November 2026. Penyusunan dokumen ini tidak berarti seluruh target di bawah sudah diterapkan atau diuji pada perangkat.
 
 ## 1. Sumber keputusan dan prioritas
@@ -40,8 +42,9 @@ Sumber utama token: [app_tokens.dart](lib/theme/app_tokens.dart). Tema global: [
 | Navy accent | `#244E73` | Bagian terang tombol/indikator aktif |
 | Medium blue | `#5E8FB5` | Aksen status Hadir |
 | Powder blue | `#E8EFF6` | Badge dan track progress |
-| Background | `#F7F8FA` | Latar halaman |
+| Background | `#E9EEF5` | Latar halaman biru abu, lebih tegas terhadap kartu |
 | Surface | `#FFFFFF` | Permukaan netral |
+| Surface soft | `#F7F9FD` | Ujung gradasi kartu |
 | Text | `#17212B` | Judul dan teks utama |
 | Muted | `#687582` | Keterangan sekunder |
 | Border | `#DCE4EC` | Pembatas ringan |
@@ -50,10 +53,10 @@ Sumber utama token: [app_tokens.dart](lib/theme/app_tokens.dart). Tema global: [
 
 Warna permukaan tambahan yang saat ini masih berada di komponen:
 
-- Kartu: diagonal `#FAFBFF → #F0F3FA`.
+- Kartu: diagonal `#FFFFFF → #F7F9FD` (token bersama), border `#DCE4EC`.
 - Input: `#EDF1F8`; border ringan `#E1E7F1`.
 - Dialog/bottom sheet: `#F5F7FC`.
-- Floating navigation: `#F1F4FA`.
+- Floating navigation: `#FFFFFF`, border `#DCE4EC`.
 - Lingkaran presensi: `#F0F3FA`.
 
 **Progress wajib:** horizontal matte `#18334F → #3F6F96 → #6EA5D0`. Panjang fill berdasarkan data, dibatasi 0–100%; track tetap terlihat. Loading/error tidak boleh ditampilkan sebagai nilai nol yang seolah sudah terverifikasi.
@@ -82,7 +85,9 @@ Batasi ellipsis pada konten ringkas seperti kartu. Judul panjang di detail harus
 - Jarak antarkartu: 12–20 dp sesuai kepadatan informasi.
 - Radius: kecil 12 dp, kartu/input 18 dp, panel besar 26–28 dp, pill 999 dp.
 - Bayangan kartu: putih kiri atas (offset −4/−4, blur 12), navy transparan kanan bawah (offset 4/7, blur 16).
-- Border kartu putih tipis; hindari border gelap tebal dan bayangan hitam keras.
+- Border kartu biru abu tipis; hindari border gelap tebal dan bayangan hitam keras.
+- Efek tekan kartu dan navigasi di-clip mengikuti radius permukaannya. Splash ketiga tab mengikuti radius 18 dp, termasuk tab yang belum terpilih.
+- Menu status kehadiran: panel putih radius 18 dp, pilihan kotak membulat radius 12 dp/tinggi minimal 48 dp; pilihan aktif memakai powder blue dan centang. Tombol pemicu membulat, dengan label status dan chevron.
 
 ## 4. Komponen bersama
 
