@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../models/class_model.dart';
 import '../models/class_member_model.dart';
@@ -160,6 +161,14 @@ class StudentClassProvider extends ChangeNotifier {
       };
       notifyListeners();
       return result;
+    } on FirebaseException catch (error) {
+      _joinState = StudentJoinState.error;
+      _errorMessage =
+          error.code == 'permission-denied' || error.code == 'permission_denied'
+          ? 'Tidak diizinkan bergabung. Hubungi dosen untuk memeriksa kelas.'
+          : 'Gagal bergabung ke kelas. Periksa koneksi lalu coba lagi.';
+      notifyListeners();
+      return null;
     } catch (_) {
       _joinState = StudentJoinState.error;
       _errorMessage =

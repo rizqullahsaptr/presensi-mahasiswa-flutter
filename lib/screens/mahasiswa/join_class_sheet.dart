@@ -50,7 +50,9 @@ class _JoinClassSheetState extends State<JoinClassSheet> {
       StudentJoinState.alreadyMember => 'Kamu sudah menjadi anggota kelas ini.',
       StudentJoinState.invalidCode => 'Kode kelas tidak ditemukan.',
       StudentJoinState.classArchived => 'Kelas ini sudah diarsipkan.',
-      StudentJoinState.error => 'Gagal bergabung. Periksa koneksi.',
+      StudentJoinState.error =>
+        context.read<StudentClassProvider>().errorMessage ??
+            'Gagal bergabung. Coba lagi.',
       _ => null,
     };
     if (message != null) {

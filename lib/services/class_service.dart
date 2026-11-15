@@ -140,26 +140,25 @@ class ClassService implements ClassRepository {
       return JoinClassResult.invalidCode;
     }
 
-    final classSnapshot = await _db.ref('classes/$classId').get();
-    if (!classSnapshot.exists || classSnapshot.value is! Map) {
-      return JoinClassResult.invalidCode;
-    }
-    final classModel = ClassModel.fromMap(
-      classId,
-      Map<dynamic, dynamic>.from(classSnapshot.value as Map),
-    );
-    if (!classModel.isActive) return JoinClassResult.classArchived;
-
     final memberRef = _db.ref('classMembers/$classId/${student.uid}');
     final memberSnapshot = await memberRef.get();
     final existing = memberSnapshot.exists && memberSnapshot.value is Map
         ? Map<dynamic, dynamic>.from(memberSnapshot.value as Map)
         : null;
     if (existing?['status'] == 'aktif') {
+      final classSnapshot = await _db.ref('classes/$classId').get();
+      if (!classSnapshot.exists || classSnapshot.value is! Map) {
+        return JoinClassResult.invalidCode;
+      }
+      if ((classSnapshot.value as Map)['status'] != 'aktif') {
+        return JoinClassResult.classArchived;
+      }
       return JoinClassResult.alreadyMember;
     }
 
     final joinedAt = (existing?['joinedAt'] as num?)?.toInt() ?? _now();
+    // Non-members cannot read classes yet. Rules validate the code and active
+    // class while granting membership; the class stream reads it afterwards.
     await _db.ref().update({
       'classMembers/$classId/${student.uid}': {
         'nama': student.nama,

@@ -96,6 +96,36 @@ async function seedClass({ withMember = false, withSession = false } = {}) {
 }
 
 describe('Class, membership, and class-session rules', () => {
+  it('join sequence reads code and own membership before writing, then reads protected class', async () => {
+    await seedClass();
+    const student = testEnv.authenticatedContext('mhs1').database();
+    const code = await assertSucceeds(student.ref('classJoinCodes/ABC123').once('value'));
+    const classId = code.val().classId;
+    await assertFails(student.ref(`classes/${classId}`).once('value'));
+    const before = await assertSucceeds(student.ref(`classMembers/${classId}/mhs1`).once('value'));
+    assert.equal(before.exists(), false);
+    await assertSucceeds(student.ref().update({
+      [`classMembers/${classId}/mhs1`]: {nama: 'Mahasiswa Satu', identitas: 'M001', joinedAt: 1200, status: 'aktif', joinCode: 'ABC123'},
+      [`users/mhs1/classIds/${classId}`]: true,
+    }));
+    const joinedClass = await assertSucceeds(student.ref(`classes/${classId}`).once('value'));
+    assert.equal(joinedClass.val().namaMataKuliah, 'Mobile Programming');
+  });
+
+  it('archived class rejects first join even when the student knows its code', async () => {
+    await seedClass();
+    await testEnv.withSecurityRulesDisabled(async context => {
+      await context.database().ref('classes/kelas1/status').set('diarsipkan');
+    });
+    const student = testEnv.authenticatedContext('mhs1').database();
+    await assertFails(student.ref().update({
+      'classMembers/kelas1/mhs1': {nama: 'Mahasiswa Satu', identitas: 'M001', joinedAt: 1200, status: 'aktif', joinCode: 'ABC123'},
+      'users/mhs1/classIds/kelas1': true,
+    }));
+    const membership = await student.ref('classMembers/kelas1/mhs1').once('value');
+    assert.equal(membership.exists(), false);
+  });
+
   it('1. dosen creates and reads only a class owned by the same uid', async () => {
     const owner = testEnv.authenticatedContext('dosen1').database();
     await assertSucceeds(owner.ref('classes/kelas1').set(classData));
