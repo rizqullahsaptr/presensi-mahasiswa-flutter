@@ -88,6 +88,7 @@ Batasi ellipsis pada konten ringkas seperti kartu. Judul panjang di detail harus
 - Border kartu biru abu tipis; hindari border gelap tebal dan bayangan hitam keras.
 - Efek tekan kartu dan navigasi di-clip mengikuti radius permukaannya. Splash ketiga tab mengikuti radius 18 dp, termasuk tab yang belum terpilih.
 - Menu status kehadiran: panel putih radius 18 dp, pilihan kotak membulat radius 12 dp/tinggi minimal 48 dp; pilihan aktif memakai powder blue dan centang. Tombol pemicu membulat, dengan label status dan chevron.
+- Revisi lanjutan 15 November (screenshot runtime Putra): popup status dipadatkan menjadi lebar 128 dp, membuka 4 dp di bawah tombol dengan sisi kanan sejajar tombol, bukan menempel tepi layar. Tinggi sentuh pilihan tetap 48 dp.
 
 ## 4. Komponen bersama
 

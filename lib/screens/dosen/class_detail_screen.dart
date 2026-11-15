@@ -856,7 +856,11 @@ class _AttendanceStatusMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MenuAnchor(
     clipBehavior: Clip.antiAlias,
+    crossAxisUnconstrained: false,
+    alignmentOffset: const Offset(-128, 4),
     style: MenuStyle(
+      alignment: Alignment.bottomRight,
+      fixedSize: const WidgetStatePropertyAll(Size.fromWidth(128)),
       backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
@@ -873,7 +877,8 @@ class _AttendanceStatusMenu extends StatelessWidget {
           onPressed: () => onChanged(option),
           clipBehavior: Clip.antiAlias,
           style: MenuItemButton.styleFrom(
-            minimumSize: const Size(144, 48),
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             foregroundColor: AppColors.navy,
             backgroundColor: option == status
                 ? AppColors.powderBlue

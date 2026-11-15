@@ -533,9 +533,16 @@ void main() {
         await tester.tap(find.byTooltip('Kelola Kehadiran').first);
         await tester.pumpAndSettle();
         if (name == '17-attendance-status-menu') {
-          await tester.tap(find.widgetWithText(TextButton, 'Hadir').first);
+          final trigger = find.widgetWithText(TextButton, 'Hadir').first;
+          final triggerRect = tester.getRect(trigger);
+          await tester.tap(trigger);
           await tester.pumpAndSettle();
           expect(find.byType(MenuItemButton), findsNWidgets(4));
+          final optionRect = tester.getRect(find.byType(MenuItemButton).first);
+          expect(optionRect.right, lessThanOrEqualTo(triggerRect.right));
+          expect(triggerRect.right - optionRect.right, lessThan(12));
+          expect(optionRect.left, greaterThanOrEqualTo(20));
+          expect(optionRect.right, lessThanOrEqualTo(370));
         }
       } else if (name == '15-code-error') {
         await tester.tap(find.text('Masukkan kode'));
