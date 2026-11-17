@@ -11,12 +11,12 @@ PresensiIN adalah aplikasi Android berbasis Flutter dan Firebase untuk mengelola
 
 ## Status kandidat
 
-- Source redesign tersedia pada branch `feat/presensiin-portfolio-redesign`.
-- Pemeriksaan 12 November 2026: 73/73 tes Flutter dan 56/56 tes Security Rules lulus; `flutter analyze` tidak menemukan masalah.
-- APK debug dan release berhasil dibangun. Kandidat release berada di `deliverables/PresensiIN-UAS-candidate.apk`.
-- APK kandidat berhasil dipasang dan dibuka pada AVD Android 17/API 37. Bukti runtime ada di `deliverables/runtime-smoke/`.
-- Migrasi aturan/schema kelas baru ke Firebase produksi **belum dilakukan**. Karena itu, matriks end-to-end multiakun dan uji pengguna masih berstatus belum dilakukan. Detail batas klaim ada di `docs/qa/test-results.md`.
-- Build release saat ini memakai debug signing key untuk kebutuhan demonstrasi internal, bukan distribusi Play Store.
+- Pembaruan kelompok: **1.1.0+20261117**, branch `feat/presensiin-portfolio-redesign`.
+- Pemeriksaan akhir 17 November 2026: **96/96 tes Flutter**, **59/59 tes Security Rules pada emulator lokal**, dan analyzer bersih.
+- Pengujian Android live mencakup login dosen/dua mahasiswa, gabung kelas, presensi, koreksi Hadir/Izin dan pemulihan, rekap, snapshot peserta sebelum/sesudah anggota baru, serta Alpha otomatis setelah sesi ditutup. Riwayat Alpha yang sempat hilang sudah diperbaiki dan diuji ulang.
+- Persistensi akun dan riwayat diperiksa sesudah aplikasi serta emulator ditutup/dibuka kembali. Bukti aktual ada di `deliverables/runtime-regression-2026-11-17/`; `deliverables/screenshots/` berisi render fixture sintetis.
+- Catatan rilis terbaru: [Pembaruan 17 November 2026](docs/releases/2026-11-17-1.1.0.md). Dokumen QA bertanggal sebelumnya dan `deliverables/PresensiIN-UAS-candidate.apk` merupakan baseline historis, bukan APK pembaruan ini.
+- APK pembaruan memakai debug signing key proyek untuk uji internal kelompok, bukan distribusi Play Store. Pengujian HP fisik, keamanan akses langsung seluruh endpoint, dan stabilitas jangka panjang belum diklaim lulus.
 
 Proyek Firebase yang sudah ada tetap digunakan; proyek, akun, dan database tidak perlu dibuat ulang. Jangan menyimpan kata sandi, token, atau berkas kredensial ke repo maupun laporan.
 

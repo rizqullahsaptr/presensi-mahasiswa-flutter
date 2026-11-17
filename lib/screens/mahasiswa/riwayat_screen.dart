@@ -191,7 +191,10 @@ class _RiwayatList extends StatelessWidget {
         : provider.riwayat
               .where(
                 (item) =>
-                    (item['attendance'] as AttendanceModel).status ==
+                    resolveDisplayStatus(
+                      sessionActive: (item['session'] as SessionModel).isAktif,
+                      attendance: item['attendance'] as AttendanceModel?,
+                    ) ==
                     statusFilter,
               )
               .toList();
@@ -209,7 +212,7 @@ class _RiwayatList extends StatelessWidget {
           }
           final item = items[i];
           final sess = item['session'] as SessionModel;
-          final att = item['attendance'] as AttendanceModel;
+          final att = item['attendance'] as AttendanceModel?;
           return _RiwayatCard(session: sess, attendance: att);
         },
       ),
@@ -257,14 +260,30 @@ class _RiwayatKosong extends StatelessWidget {
 
 class _RiwayatCard extends StatelessWidget {
   final SessionModel session;
-  final AttendanceModel attendance;
+  final AttendanceModel? attendance;
 
   const _RiwayatCard({required this.session, required this.attendance});
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = StatusColors.forStatus(attendance.status);
-    final waktu = DateTime.fromMillisecondsSinceEpoch(attendance.waktuPresensi);
+    final status = resolveDisplayStatus(
+      sessionActive: session.isAktif,
+      attendance: attendance,
+    );
+    final statusColor = status == 'Belum presensi'
+        ? AppColors.textMuted
+        : StatusColors.forStatus(status);
+    final waktu = DateTime.fromMillisecondsSinceEpoch(
+      attendance?.waktuPresensi ??
+          session.waktuDitutup ??
+          session.waktuDibuka ??
+          session.waktuDibuat,
+    );
+    final timeLabel = attendance != null
+        ? ''
+        : session.isAktif
+        ? 'Sesi dibuka · '
+        : 'Sesi ditutup · ';
     final tanggal =
         '${waktu.day.toString().padLeft(2, '0')}/${waktu.month.toString().padLeft(2, '0')}/${waktu.year}';
     final jam =
@@ -292,7 +311,7 @@ class _RiwayatCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '$tanggal · $jam',
+              '$timeLabel$tanggal · $jam',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppTheme.textSecondary,
@@ -307,7 +326,7 @@ class _RiwayatCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadii.pill),
           ),
           child: Text(
-            attendance.status,
+            status,
             style: TextStyle(
               color: statusColor,
               fontWeight: FontWeight.bold,

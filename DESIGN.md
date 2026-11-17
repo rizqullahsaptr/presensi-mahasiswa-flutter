@@ -54,7 +54,7 @@ Sumber utama token: [app_tokens.dart](lib/theme/app_tokens.dart). Tema global: [
 Warna permukaan tambahan yang saat ini masih berada di komponen:
 
 - Kartu: diagonal `#FFFFFF → #F7F9FD` (token bersama), border `#DCE4EC`.
-- Input: `#EDF1F8`; border ringan `#E1E7F1`.
+- Input: putih `#FFFFFF`; border `#8296AB` setebal 1,2 dp, label navy accent; focus ring tetap navy.
 - Dialog/bottom sheet: `#F5F7FC`.
 - Floating navigation: `#FFFFFF`, border `#DCE4EC`.
 - Lingkaran presensi: `#F0F3FA`.
@@ -95,7 +95,7 @@ Batasi ellipsis pada konten ringkas seperti kartu. Judul panjang di detail harus
 | Komponen | Kontrak tampilan/interaksi | Source |
 |---|---|---|
 | SoftCard | Permukaan gradient lembut, radius 18; ink response jika dapat diketuk | `lib/widgets/soft_card.dart` |
-| SoftIconBadge | Lingkaran timbul, ikon navy; ukuran normal 56–80 dp | `lib/widgets/soft_icon_badge.dart` |
+| SoftIconBadge | Lingkaran gradasi navy accent ke navy, ikon putih; ukuran normal 56–80 dp | `lib/widgets/soft_icon_badge.dart` |
 | AttendanceCodeControl | Lingkaran berlapis, kode pill enam slot, tombol Presensi | `lib/widgets/attendance_code_control.dart` |
 | FloatingNavBar | Pill bawah, tiga tujuan, lingkaran navy pada item terpilih | `lib/widgets/floating_nav_bar.dart` |
 | RecentActivityCard | Judul, pertemuan, badge status dan chevron; menuju riwayat | `lib/widgets/recent_activity_card.dart` |
@@ -213,3 +213,5 @@ Checklist visual sebelum handoff:
 - [ ] Perbedaan dari prototype dijelaskan, tidak ditutupi oleh klaim “sama persis”.
 
 Checklist ini adalah kriteria review, bukan daftar pengujian yang diklaim sudah lulus.
+
+Revisi lanjutan 15 November 2026, sumber dua screenshot Putra: tombol + Buat pada daftar kelas memakai navy/putih seperti aksi Buat di beranda; SoftIconBadge memakai gradasi navy dan ikon putih; input bersama memakai putih dengan border biru abu lebih tegas serta label navy. Struktur form dan alur aplikasi tetap. Perubahan komponen bersama juga menjangkau login, gabung kelas, pencarian, dan ikon mahasiswa. Bukti runtime Android revisi ini masih perlu diperiksa setelah Hot Restart. Tes koreksi dijeda: screenshot pengguna membuktikan Izin dan rekap 0% (Hadir 0/Izin 1), serta roster kembali Hadir; riwayat mahasiswa saat Izin dan rekap setelah pemulihan belum terbukti.

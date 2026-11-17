@@ -11,6 +11,7 @@ abstract final class AppColors {
   static const text = Color(0xFF17212B);
   static const textMuted = Color(0xFF687582);
   static const border = Color(0xFFDCE4EC);
+  static const inputBorder = Color(0xFF8296AB);
   static const danger = Color(0xFFB64B55);
   static const warning = Color(0xFFC07A2B);
   static const success = Color(0xFF3F6F96);

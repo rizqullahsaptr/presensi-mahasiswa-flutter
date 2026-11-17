@@ -25,7 +25,8 @@ class LecturerClassListScreen extends StatelessWidget {
             : [
                 TextButton.icon(
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFFF0F3FA),
+                    backgroundColor: AppColors.navy,
+                    foregroundColor: Colors.white,
                     shape: const StadiumBorder(),
                   ),
                   onPressed: () => Navigator.push(

@@ -148,14 +148,16 @@ class AppTheme {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFFEDF1F8),
+      fillColor: AppColors.surface,
+      labelStyle: const TextStyle(color: AppColors.navyAccent),
+      floatingLabelStyle: const TextStyle(color: AppColors.navy),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),
-        borderSide: const BorderSide(color: Color(0xFFE1E7F1)),
+        borderSide: const BorderSide(color: AppColors.inputBorder, width: 1.2),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadii.md),

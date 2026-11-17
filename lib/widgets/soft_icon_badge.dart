@@ -16,7 +16,7 @@ class SoftIconBadge extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFFAFBFF), Color(0xFFE8EEF8)],
+        colors: [AppColors.navyAccent, AppColors.navy],
       ),
       boxShadow: [
         BoxShadow(color: Colors.white, blurRadius: 14, offset: Offset(-4, -4)),
@@ -27,6 +27,6 @@ class SoftIconBadge extends StatelessWidget {
         ),
       ],
     ),
-    child: Icon(icon, color: AppColors.navy, size: size * .43),
+    child: Icon(icon, color: Colors.white, size: size * .43),
   );
 }

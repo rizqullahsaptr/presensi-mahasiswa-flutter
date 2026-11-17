@@ -380,13 +380,16 @@ class _DashboardMahasiswaScreenState extends State<DashboardMahasiswaScreen> {
                     'Riwayat gagal dimuat. Ketuk untuk mencoba lagi.',
                   ),
                 )
-              else if (recentSession != null && recentAttendance != null)
+              else if (recentSession != null)
                 RecentActivityCard(
                   title: recentSession.judulSesi,
                   subtitle: recentSession.nomorPertemuan == null
                       ? 'Sesi lama'
                       : 'Pertemuan ${recentSession.nomorPertemuan}',
-                  status: recentAttendance.status,
+                  status: resolveDisplayStatus(
+                    sessionActive: recentSession.isAktif,
+                    attendance: recentAttendance,
+                  ),
                   onTap: widget.onBukaRiwayat,
                 )
               else

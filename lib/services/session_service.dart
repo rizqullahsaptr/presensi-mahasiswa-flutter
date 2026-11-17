@@ -850,50 +850,6 @@ class SessionService implements SessionRepository {
   // Membaca dari persistent index di Firebase — tidak bergantung pada cache proses
   // ─────────────────────────────────────────
 
-  Future<List<Map<String, dynamic>>> getRiwayatMahasiswa(
-    String studentId,
-  ) async {
-    final result = <Map<String, dynamic>>[];
-
-    // Baca persistent index dari Firebase
-    final indexValue = await _readValue(
-      'users/$studentId/attendanceSessionIds',
-    );
-    if (indexValue == null) return result;
-
-    final indexMap = Map<dynamic, dynamic>.from(indexValue as Map);
-    final sessionIds = indexMap.keys.cast<String>().toList();
-
-    for (final sessionId in sessionIds) {
-      // Baca attendance record mahasiswa ini pada sesi tersebut
-      final attValue = await _readValue('attendance/$sessionId/$studentId');
-      if (attValue == null) continue;
-
-      final att = AttendanceModel.fromMap(
-        sessionId,
-        studentId,
-        Map<dynamic, dynamic>.from(attValue as Map),
-      );
-
-      // Status sesi dapat berubah setelah dibuka; baca data terbaru dari Firebase.
-      final sessValue = await _readValue('sessions/$sessionId');
-      final SessionModel? sess = sessValue == null
-          ? null
-          : SessionModel.fromMap(
-              sessionId,
-              Map<dynamic, dynamic>.from(sessValue as Map),
-            );
-
-      if (sess != null) {
-        result.add({'session': sess, 'attendance': att});
-      }
-    }
-
-    result.sort((a, b) {
-      final aTime = (a['attendance'] as AttendanceModel).waktuPresensi;
-      final bTime = (b['attendance'] as AttendanceModel).waktuPresensi;
-      return bTime.compareTo(aTime);
-    });
-    return result;
-  }
+  Future<List<Map<String, dynamic>>> getRiwayatMahasiswa(String studentId) =>
+      getStudentHistory(studentId);
 }

@@ -274,11 +274,15 @@ void main() {
         'Pertemuan 1 Basis Data',
       );
       expect((result.single['attendance'] as AttendanceModel).status, 'Hadir');
-      expect(readPaths, [
-        'users/mhs1/attendanceSessionIds',
-        'attendance/sesi2/mhs1',
-        'sessions/sesi2',
-      ]);
+      expect(
+        readPaths,
+        containsAll([
+          'users/mhs1/participantSessionIds',
+          'users/mhs1/attendanceSessionIds',
+          'attendance/sesi2/mhs1',
+          'sessions/sesi2',
+        ]),
+      );
     });
 
     test('riwayat membaca status sesi terbaru setelah sesi ditutup', () async {

@@ -19,6 +19,7 @@ import 'package:presensi_mahasiswa/providers/session_provider.dart';
 import 'package:presensi_mahasiswa/screens/auth/login_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/class_detail_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/create_class_screen.dart';
+import 'package:presensi_mahasiswa/screens/dosen/class_list_screen.dart';
 import 'package:presensi_mahasiswa/screens/dosen/lecturer_dashboard_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/dashboard_mahasiswa_screen.dart';
 import 'package:presensi_mahasiswa/screens/mahasiswa/riwayat_screen.dart';
@@ -345,6 +346,7 @@ void main() {
     ('18-class-tab-pressed', 'Pertemuan'),
     ('19-lecturer-profile-menu', 'Dr. Rina Pratama'),
     ('20-student-profile-menu', 'Alya Putri'),
+    ('21-lecturer-classes', 'Kelas Saya'),
   ];
   for (final (name, visibleText) in captures) {
     testWidgets('render production widget: $name', (tester) async {
@@ -388,6 +390,11 @@ void main() {
               ChangeNotifierProvider<AuthProvider>.value(value: auth),
             ],
             child: const LecturerDashboardScreen(user: lecturer),
+          );
+        case '21-lecturer-classes':
+          child = ChangeNotifierProvider<LecturerClassProvider>.value(
+            value: lecturerClass,
+            child: const LecturerClassListScreen(),
           );
         case '03-session-form':
           child = ChangeNotifierProvider<LecturerClassProvider>.value(
